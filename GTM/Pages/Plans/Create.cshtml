@@ -1,0 +1,21 @@
+@page "/plans/create"
+@model GTM.Pages.Plans.CreateModel
+@{
+    ViewData["Title"] = "Новая программа";
+    ViewData["Crumbs"] = new (string Text, string? Url)[] { ("Мероприятия", "/plans"), ("Новая", null) };
+}
+<h1 class="page-title">Программа мероприятий</h1>
+<form method="post" class="panel" style="max-width:640px">
+    <label class="text-muted">Название</label>
+    <input class="gtm-input mt-1 mb-3" asp-for="Name" placeholder="Программа ГРП, 2026" />
+    <label class="text-muted">Месторождение</label>
+    <select class="gtm-select mt-1 mb-3" asp-for="ModelId">
+        @foreach (var item in Model.Models)
+        {
+            <option value="@item.Id">@(item.FieldName ?? "Без имени") · @item.Name</option>
+        }
+    </select>
+    <label class="text-muted">Комментарий</label>
+    <textarea class="gtm-area mt-1 mb-3" asp-for="Comment"></textarea>
+    <button class="btn-primary-gtm" type="submit">Создать карточку</button>
+</form>

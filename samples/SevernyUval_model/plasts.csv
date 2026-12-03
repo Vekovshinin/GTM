@@ -1,0 +1,4 @@
+﻿PlastID,Name,FluidType,InitialPressure,CurrentPressure,Porosity,Permeability,Area,Thickness,OilSaturation,GasSaturation,InitialOilReserves,InitialGasReserves
+L_A,Юра-А,Oil,215,168,0.19,62,420,14.5,0.68,0.10,1850,95
+L_B,Мел-Б,Oil,198,142,0.22,85,380,11.0,0.62,0.12,1420,120
+L_C,Сеноман-С,Gas,175,128,0.24,110,510,18.0,0.18,0.72,320,860

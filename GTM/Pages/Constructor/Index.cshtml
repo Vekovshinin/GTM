@@ -1,0 +1,165 @@
+@page "/constructor"
+@model GTM.Pages.Constructor.IndexModel
+@{
+    ViewData["Title"] = "Конструктор модели";
+    ViewData["Crumbs"] = new (string Text, string? Url)[] { ("Моделирование", "/models"), ("Конструктор модели", null) };
+    var sortLabel = Model.Sort switch
+    {
+        "date_asc" => "Дата актуальности ↑",
+        "name_asc" => "Наименование А–Я",
+        "name_desc" => "Наименование Я–А",
+        "created_asc" => "Дата создания ↑",
+        "created_desc" => "Дата создания ↓",
+        _ => "Дата актуальности ↓"
+    };
+}
+
+<h1 class="page-title">Конструктор модели</h1>
+
+<div class="toolbar">
+    <a class="toolbar-link @(Model.FiltersOpen ? "active" : null)" href="@Model.FiltersToggleLink()">Фильтры</a>
+    <div class="toolbar-dropdown">
+        <button type="button" class="toolbar-link muted" id="sortToggle">Сортировать: @sortLabel</button>
+        <div class="toolbar-menu" id="sortMenu" hidden>
+            <a href="@Model.SortLink("date_desc")" class="@(Model.Sort is "date_desc" or null or "" ? "active" : null)">Дата актуальности ↓</a>
+            <a href="@Model.SortLink("date_asc")" class="@(Model.Sort == "date_asc" ? "active" : null)">Дата актуальности ↑</a>
+            <a href="@Model.SortLink("created_desc")" class="@(Model.Sort == "created_desc" ? "active" : null)">Дата создания ↓</a>
+            <a href="@Model.SortLink("created_asc")" class="@(Model.Sort == "created_asc" ? "active" : null)">Дата создания ↑</a>
+            <a href="@Model.SortLink("name_asc")" class="@(Model.Sort == "name_asc" ? "active" : null)">Наименование А–Я</a>
+            <a href="@Model.SortLink("name_desc")" class="@(Model.Sort == "name_desc" ? "active" : null)">Наименование Я–А</a>
+        </div>
+    </div>
+    <span class="text-muted small ms-auto">Процессов: @Model.Jobs.Count</span>
+</div>
+
+@if (Model.FiltersOpen)
+{
+    <form method="get" class="panel filter-panel">
+        <input type="hidden" name="filters" value="1" />
+        <input type="hidden" name="sort" value="@Model.Sort" />
+        <div class="row g-3 align-items-end">
+            <div class="col-lg-4">
+                <label class="text-muted" for="jobSearch">Поиск</label>
+                <input id="jobSearch" class="gtm-input mt-1" type="search" name="q" value="@Model.Q" placeholder="Имя процесса, модель, месторождение" />
+            </div>
+            <div class="col-md-3">
+                <label class="text-muted" for="jobModel">Модель</label>
+                <select id="jobModel" class="gtm-select mt-1" name="modelId">
+                    <option value="">Все модели</option>
+                    @foreach (var item in Model.ModelOptions)
+                    {
+                        <option value="@item.Id" selected="@(Model.ModelId == item.Id ? "selected" : null)">@item.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="text-muted" for="jobStatus">Статус</label>
+                <select id="jobStatus" class="gtm-select mt-1" name="status">
+                    <option value="">Все</option>
+                    @foreach (var status in Model.StatusOptions)
+                    {
+                        <option value="@status" selected="@(Model.Status == status ? "selected" : null)">@Model.StatusTitle(status)</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="text-muted" for="jobTag">Метка</label>
+                <select id="jobTag" class="gtm-select mt-1" name="tag">
+                    <option value="">Все метки</option>
+                    @foreach (var tag in Model.AvailableTags)
+                    {
+                        <option value="@tag" selected="@(string.Equals(Model.Tag, tag, StringComparison.OrdinalIgnoreCase) ? "selected" : null)">@tag</option>
+                    }
+                </select>
+            </div>
+        </div>
+        <div class="d-flex gap-2 mt-3">
+            <button class="btn-primary-gtm" type="submit">Применить</button>
+            <a class="btn-ghost" href="@Model.ClearFiltersLink()">Сбросить</a>
+        </div>
+    </form>
+}
+
+<div class="card-grid">
+    <a class="plus-card" href="/constructor/create" title="Новый процесс">+</a>
+    @foreach (var card in Model.Jobs)
+    {
+        var job = card.Job;
+        <article class="gtm-card job-card">
+            <a class="job-card-main" href="/constructor/@job.Id/data">
+                <div class="card-kicker">@job.AsOfDate.ToString("dd.MM.yyyy") · @job.CreatedBy</div>
+                <h2 class="card-title">@job.Name</h2>
+                <div class="text-muted small mb-2">@(job.Model?.Name ?? "Модель не указана")@(string.IsNullOrWhiteSpace(job.Model?.FieldName) ? null : " · " + job.Model!.FieldName)</div>
+                <div class="stat-row">
+                    <div class="@(card.WellCount <= 0 ? "stat-tone-bad" : card.WellCount < 5 ? "stat-tone-warn" : "stat-tone-ok")">Скважины<strong>@card.WellCount</strong></div>
+                    <div class="@(card.PlastCount <= 0 ? "stat-tone-warn" : "stat-tone-ok")">Пласт<strong>@card.PlastCount</strong></div>
+                </div>
+            </a>
+            <div class="card-foot">
+                <div class="tag-menu">
+                    <button type="button" class="tag tag-toggle" aria-expanded="false">Метки</button>
+                    <div class="tag-popover" hidden>
+                        @if (card.Tags.Count == 0)
+                        {
+                            <span class="text-muted small">Меток нет</span>
+                        }
+                        else
+                        {
+                            foreach (var tag in card.Tags)
+                            {
+                                <a class="tag @(string.Equals(Model.Tag, tag, StringComparison.OrdinalIgnoreCase) ? "active" : null)"
+                                   href="@Model.TagLink(tag)"
+                                   title="Фильтр по метке">@tag</a>
+                            }
+                        }
+                    </div>
+                </div>
+                <span class="status-text">@Model.StatusTitle(job.Status)</span>
+            </div>
+        </article>
+    }
+</div>
+
+@if (Model.Jobs.Count == 0)
+{
+    <div class="alert alert-info mt-3">По выбранным условиям процессов нет. <a href="/constructor/create">Создать процесс</a></div>
+}
+
+@section Scripts {
+    <script>
+        (function () {
+            const toggle = document.getElementById("sortToggle");
+            const menu = document.getElementById("sortMenu");
+            if (toggle && menu) {
+                toggle.addEventListener("click", function (e) {
+                    e.preventDefault();
+                    menu.hidden = !menu.hidden;
+                });
+            }
+
+            document.querySelectorAll(".tag-toggle").forEach(function (btn) {
+                btn.addEventListener("click", function (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const pop = btn.parentElement.querySelector(".tag-popover");
+                    const open = pop && !pop.hidden;
+                    document.querySelectorAll(".tag-popover").forEach(function (el) { el.hidden = true; });
+                    document.querySelectorAll(".tag-toggle").forEach(function (el) { el.setAttribute("aria-expanded", "false"); });
+                    if (pop && !open) {
+                        pop.hidden = false;
+                        btn.setAttribute("aria-expanded", "true");
+                    }
+                });
+            });
+
+            document.addEventListener("click", function (e) {
+                if (menu && !menu.hidden && !menu.contains(e.target) && e.target !== toggle)
+                    menu.hidden = true;
+                if (!e.target.closest(".tag-menu")) {
+                    document.querySelectorAll(".tag-popover").forEach(function (el) { el.hidden = true; });
+                    document.querySelectorAll(".tag-toggle").forEach(function (el) { el.setAttribute("aria-expanded", "false"); });
+                }
+            });
+        })();
+    </script>
+}

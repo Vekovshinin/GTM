@@ -1,0 +1,329 @@
+@model GTM.Pages.Constructor.WorkspaceModel
+@using System.Globalization
+@using GTM.Services
+@using GTM.ViewModels
+@{
+    var ru = CultureInfo.GetCultureInfo("ru-RU");
+    string Signed(double value) => value.ToString("+0.00;-0.00;0.00", ru);
+    var insights = Model.Insights;
+}
+
+<div class="toolbar no-print">
+    <div>
+        <div class="text-muted small">Период отчёта</div>
+        <strong>@((Model.PeriodFrom ?? Model.Result?.WindowStart)?.ToString("dd.MM.yyyy") ?? "—") — @((Model.PeriodTo ?? Model.Result?.AsOfDate)?.ToString("dd.MM.yyyy") ?? "—")</strong>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn-ghost" href="@Model.ExportLink("Excel")">Скачать Excel</a>
+        <a class="btn-primary-gtm" href="@Model.ExportLink("Pdf")">Скачать PDF</a>
+    </div>
+</div>
+
+@if (Model.Result is { IsSuccess: false } && Model.PlastResult is not { IsSuccess: true })
+{
+    <div class="alert alert-warning">@(Model.Result?.ErrorMessage ?? "Ошибка расчёта.")</div>
+}
+else if (Model.Result is not { IsSuccess: true } && Model.PlastResult is not { IsSuccess: true })
+{
+    <div class="alert alert-info">Сначала выберите скважину (или пласт) и период на вкладке ретроспективного расчёта и нажмите «Рассчитать». Эти настройки сохраняются при переходе между вкладками.</div>
+}
+else
+{
+    var head = Model.Result is { IsSuccess: true } ? Model.Result : Model.PlastResult!;
+    var plastRetro = Model.PlastResult ?? (Model.IsPlastTarget ? Model.Result : null);
+    <div class="panel">
+        <h2 class="h4 fw-bold mb-3">Отчёт по актуализации модели</h2>
+        <div class="meta-grid">
+            <div><span>Процесс</span><strong>@Model.Job.Name</strong></div>
+            <div><span>Модель</span><strong>@(Model.Job.Model?.Name ?? "—")</strong></div>
+            <div><span>Месторождение</span><strong>@(string.IsNullOrWhiteSpace(Model.Job.Model?.FieldName) ? "—" : Model.Job.Model!.FieldName)</strong></div>
+            <div><span>Скважина</span><strong>@(Model.Result is { IsSuccess: true } ? Model.Result.WellTitle : "—")</strong></div>
+            <div><span>Пласт</span><strong>@(Model.SelectedPlast == null ? (Model.PlastId ?? "—") : $"{Model.SelectedPlast.Name} ({Model.SelectedPlast.Id})")</strong></div>
+            <div><span>Период</span><strong>@head.WindowStart.ToString("dd.MM.yyyy") — @head.AsOfDate.ToString("dd.MM.yyyy")</strong></div>
+            <div><span>Горизонт прогноза</span><strong>@Model.Horizon сут</strong></div>
+        </div>
+    </div>
+
+    @if (insights != null)
+    {
+        <div class="panel insight-panel">
+            <h3 class="h5 fw-bold mb-2">Резюме</h3>
+            <p class="mb-0">@insights.ExecutiveSummary</p>
+        </div>
+
+        <div class="insight-grid">
+            <div class="panel insight-panel">
+                <h3 class="h5 fw-bold mb-2">Суждения о скважине</h3>
+                <ul class="insight-list">
+                    @foreach (var item in insights.WellJudgments)
+                    {
+                        <li>@item</li>
+                    }
+                </ul>
+            </div>
+            <div class="panel insight-panel">
+                <h3 class="h5 fw-bold mb-2">Суждения о месторождении</h3>
+                <ul class="insight-list">
+                    @foreach (var item in insights.FieldJudgments)
+                    {
+                        <li>@item</li>
+                    }
+                </ul>
+            </div>
+        </div>
+
+        <div class="panel insight-panel">
+            <h3 class="h5 fw-bold mb-2">Текущее состояние пласта</h3>
+            <ul class="insight-list">
+                @foreach (var item in insights.PlastJudgments)
+                {
+                    <li>@item</li>
+                }
+            </ul>
+            @if (Model.PlastLife != null)
+            {
+                <div class="kpi-grid mt-3">
+                    <div class="kpi @KpiTone.HigherIsBetter(Model.PlastLife.RemainingOil, 0.5, 5)"><span>Ост. нефть</span><strong>@Model.PlastLife.RemainingOil.ToString("0.00", ru) <small class="fs-6 text-muted">тыс. т</small></strong></div>
+                    <div class="kpi @KpiTone.HigherIsBetter(Model.PlastLife.RemainingGas, 0.5, 5)"><span>Ост. газ</span><strong>@Model.PlastLife.RemainingGas.ToString("0.00", ru) <small class="fs-6 text-muted">млн м³</small></strong></div>
+                    <div class="kpi @KpiTone.LifeDays(Model.PlastLife.OilLifeDays)"><span>Срок по нефти</span><strong>@(Model.PlastLife.OilLifeDays?.ToString("0", ru) ?? "—") <small class="fs-6 text-muted">сут</small></strong></div>
+                    <div class="kpi @KpiTone.RecoveryFactorPercent(Model.PlastLife.RecoveryFactorOil)"><span>КИН</span><strong>@Model.PlastLife.RecoveryFactorOil.ToString("0.0", ru) %</strong></div>
+                </div>
+            }
+        </div>
+
+        <div class="insight-grid">
+            <div class="panel insight-panel">
+                <h3 class="h5 fw-bold mb-2">Выводы по прогнозу</h3>
+                <ul class="insight-list">
+                    @foreach (var item in insights.ForecastConclusions)
+                    {
+                        <li>@item</li>
+                    }
+                </ul>
+            </div>
+            <div class="panel insight-panel">
+                <h3 class="h5 fw-bold mb-2">Рекомендации</h3>
+                <ul class="insight-list">
+                    @foreach (var item in insights.Recommendations)
+                    {
+                        <li>@item</li>
+                    }
+                </ul>
+            </div>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.ReportChartJson))
+    {
+        <h3 class="h5 fw-bold">Графики отчёта · скважина</h3>
+        <div class="report-charts">
+            <div class="panel">
+                <h4 class="h6 fw-bold">Дебит нефти: факт и расчёт</h4>
+                <div class="chart-box"><canvas id="reportOilChart"></canvas></div>
+            </div>
+            <div class="panel">
+                <h4 class="h6 fw-bold">Динамика дебитов (факт)</h4>
+                <div class="chart-box"><canvas id="reportRatesChart"></canvas></div>
+            </div>
+            <div class="panel">
+                <h4 class="h6 fw-bold">Число аномалий по параметрам</h4>
+                <div class="chart-box"><canvas id="reportAnomalyChart"></canvas></div>
+            </div>
+            <div class="panel" id="reportForecastPanel" style="display:none">
+                <h4 class="h6 fw-bold">Прогноз дебита нефти</h4>
+                <div class="chart-box"><canvas id="reportForecastChart"></canvas></div>
+            </div>
+        </div>
+
+        <div id="reportPlastCharts" style="display:none">
+            <h3 class="h5 fw-bold">Графики отчёта · пласт</h3>
+            <div class="report-charts">
+                <div class="panel">
+                    <h4 class="h6 fw-bold">Давление и обводнённость пласта</h4>
+                    <div class="chart-box"><canvas id="reportPlastPressureChart"></canvas></div>
+                </div>
+                <div class="panel">
+                    <h4 class="h6 fw-bold">Остаточные запасы и отбор</h4>
+                    <div class="chart-box"><canvas id="reportPlastReservesChart"></canvas></div>
+                </div>
+                <div class="panel" id="reportPlastForecastPanel" style="display:none">
+                    <h4 class="h6 fw-bold">Прогноз остаточных запасов нефти</h4>
+                    <div class="chart-box"><canvas id="reportPlastForecastChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (insights?.Anomalies.Count > 0)
+    {
+        <h3 class="h5 fw-bold">Описание найденных аномалий</h3>
+        <p class="text-muted small">Аномалия — отклонение факта от расчётной линии больше @RetrospectiveCalculator.AnomalyThresholdPercent.ToString("0", ru) %. Сначала показаны наибольшие по |δ|.</p>
+        <div class="panel p-0 mb-4">
+            <div class="table-wrap">
+                <table class="table-clean">
+                    <thead>
+                        <tr>
+                            <th>Дата</th>
+                            <th>Параметр</th>
+                            <th>Факт</th>
+                            <th>Расчёт</th>
+                            <th>δ, %</th>
+                            <th>Тяжесть</th>
+                            <th>Описание</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var anomaly in insights.Anomalies)
+                        {
+                            <tr class="@(anomaly.Severity == "high" ? "retro-anomaly" : null)">
+                                <td>@anomaly.Date.ToString("dd.MM.yyyy")</td>
+                                <td>@anomaly.ParameterTitle, @anomaly.Unit</td>
+                                <td>@anomaly.Fact.ToString("0.00", ru)</td>
+                                <td>@anomaly.Calculated.ToString("0.00", ru)</td>
+                                <td>@Signed(anomaly.DeviationPercent)</td>
+                                <td>@(anomaly.Severity == "high" ? "высокая" : "умеренная")</td>
+                                <td class="text-start">@anomaly.Description</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+    else if (insights != null)
+    {
+        <div class="alert alert-success">Аномалий с |δ| > @RetrospectiveCalculator.AnomalyThresholdPercent.ToString("0", ru) % в выбранном периоде не обнаружено.</div>
+    }
+
+    @if (Model.Result is { IsSuccess: true } && !Model.IsPlastTarget)
+    {
+        <h3 class="h5 fw-bold">Линейная регрессия · скважина</h3>
+        <div class="panel p-0 mb-4">
+            <div class="table-wrap">
+                <table class="table-clean">
+                    <thead>
+                        <tr><th>Параметр</th><th>k</th><th>b</th><th>Средний факт</th><th>Аномалий</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var line in Model.Result.Lines)
+                        {
+                            <tr>
+                                <td>@line.Title, @line.Unit</td>
+                                <td>@line.Slope.ToString("0.0000", ru)</td>
+                                <td>@line.Intercept.ToString("0.00", ru)</td>
+                                <td>@(line.AverageActual?.ToString("0.00", ru) ?? "—")</td>
+                                <td>@line.AnomalyDayCount</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+
+    @if (plastRetro is { IsSuccess: true })
+    {
+        <h3 class="h5 fw-bold">Линейная регрессия · пласт</h3>
+        <div class="panel p-0 mb-4">
+            <div class="table-wrap">
+                <table class="table-clean">
+                    <thead>
+                        <tr><th>Параметр</th><th>k</th><th>b</th><th>Средний факт</th><th>Аномалий</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var line in plastRetro.Lines)
+                        {
+                            <tr>
+                                <td>@line.Title, @line.Unit</td>
+                                <td>@line.Slope.ToString("0.0000", ru)</td>
+                                <td>@line.Intercept.ToString("0.00", ru)</td>
+                                <td>@(line.AverageActual?.ToString("0.00", ru) ?? "—")</td>
+                                <td>@line.AnomalyDayCount</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+
+    @if (Model.ForecastByParameter.Count > 0 && !Model.IsPlastTarget)
+    {
+        <h3 class="h5 fw-bold">Прогноз скважины, горизонт @Model.Horizon сут</h3>
+        @foreach (var definition in MeasurementParameters.All)
+        {
+            if (!Model.ForecastByParameter.TryGetValue(definition.Key, out var bundle) || bundle.Methods.Count == 0)
+                continue;
+
+            <h4 class="h6 fw-bold mt-3">@definition.Title, @definition.Unit</h4>
+            <div class="panel p-0 mb-3">
+                <div class="table-wrap">
+                    <table class="table-clean">
+                        <thead>
+                            <tr>
+                                <th>Дата</th>
+                                @foreach (var method in bundle.Methods)
+                                {
+                                    <th>@method.Title</th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var point in bundle.Points.Where(item => item.IsForecast).Take(15))
+                            {
+                                <tr class="forecast-row">
+                                    <td>@point.Date.ToString("dd.MM.yyyy")</td>
+                                    @foreach (var method in bundle.Methods)
+                                    {
+                                        <td>@(point.Values.TryGetValue(method.Key, out var number) ? number.ToString("0.00", ru) : "—")</td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+    }
+
+    @if (Model.PlastForecastByParameter.Count > 0)
+    {
+        <h3 class="h5 fw-bold">Прогноз пласта, горизонт @Model.Horizon сут</h3>
+        @foreach (var definition in PlastParameters.All)
+        {
+            if (!Model.PlastForecastByParameter.TryGetValue(definition.Key, out var bundle) || bundle.Methods.Count == 0)
+                continue;
+
+            <h4 class="h6 fw-bold mt-3">@definition.Title, @definition.Unit</h4>
+            <div class="panel p-0 mb-3">
+                <div class="table-wrap">
+                    <table class="table-clean">
+                        <thead>
+                            <tr>
+                                <th>Дата</th>
+                                @foreach (var method in bundle.Methods)
+                                {
+                                    <th>@method.Title</th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var point in bundle.Points.Where(item => item.IsForecast).Take(15))
+                            {
+                                <tr class="forecast-row">
+                                    <td>@point.Date.ToString("dd.MM.yyyy")</td>
+                                    @foreach (var method in bundle.Methods)
+                                    {
+                                        <td>@(point.Values.TryGetValue(method.Key, out var number) ? number.ToString("0.00", ru) : "—")</td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+    }
+}
+
+<partial name="Work/_ReportInterventions" model="Model" />

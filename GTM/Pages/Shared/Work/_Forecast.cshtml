@@ -1,0 +1,270 @@
+@model GTM.Pages.Constructor.WorkspaceModel
+@using System.Globalization
+@using GTM.ViewModels
+@{
+    var ru = CultureInfo.GetCultureInfo("ru-RU");
+    var fromValue = Model.PeriodFrom?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    var toValue = Model.PeriodTo?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    var forecastMap = Model.IsPlastTarget ? Model.PlastForecastByParameter : Model.ForecastByParameter;
+}
+
+<div class="pill-tabs mb-3">
+    <a class="@(!Model.IsPlastTarget ? "active" : null)" href="@Model.TargetLink("forecast", "well")">Скважина</a>
+    <a class="@(Model.IsPlastTarget ? "active" : null)" href="@Model.TargetLink("forecast", "plast")">Пласт</a>
+</div>
+
+<form method="post" asp-page="/Constructor/Workspace" asp-route-id="@Model.Job.Id" asp-route-step="forecast" asp-page-handler="RunForecast" class="panel">
+    <input type="hidden" name="mode" value="@Model.Mode" />
+    <input type="hidden" name="Target" value="@Model.Target" />
+    <input type="hidden" name="Parameter" value="@Model.Parameter" />
+    <div class="row g-3 align-items-end">
+        <div class="col-lg-4">
+            @if (Model.IsPlastTarget)
+            {
+                <label class="text-muted" for="forecastPlast">Пласт</label>
+                <select id="forecastPlast" name="PlastId" class="gtm-select mt-1">
+                    @foreach (var plast in Model.PlastOptions)
+                    {
+                        <option value="@plast.Id" selected="@(plast.Id == Model.PlastId ? "selected" : null)">@plast.Title</option>
+                    }
+                </select>
+                <input type="hidden" name="WellId" value="@Model.WellId" />
+            }
+            else
+            {
+                <label class="text-muted" for="forecastWell">Скважина</label>
+                <select id="forecastWell" name="WellId" class="gtm-select mt-1">
+                    @foreach (var well in Model.WellOptions)
+                    {
+                        <option value="@well.Id" selected="@(well.Id == Model.WellId ? "selected" : null)">@well.Title</option>
+                    }
+                </select>
+                <input type="hidden" name="PlastId" value="@Model.PlastId" />
+            }
+        </div>
+        <div class="col-md-3">
+            <label class="text-muted" for="fitFrom">История с</label>
+            <input id="fitFrom" type="date" name="PeriodFrom" class="gtm-input mt-1" value="@fromValue" required />
+        </div>
+        <div class="col-md-3">
+            <label class="text-muted" for="fitTo">История по</label>
+            <input id="fitTo" type="date" name="PeriodTo" class="gtm-input mt-1" value="@toValue" required />
+        </div>
+        <div class="col-md-2">
+            <label class="text-muted" for="horizon">Горизонт, сут</label>
+            <input id="horizon" class="gtm-input mt-1" type="number" min="1" max="365" name="Horizon" value="@Model.Horizon" />
+        </div>
+    </div>
+
+    @foreach (var key in Model.Settings.ForecastMethodKeys.DefaultIfEmpty(ForecastMethods.ArpsModified))
+    {
+        <input type="hidden" name="Method" value="@key" />
+    }
+    <p class="text-muted small mt-3 mb-0">
+        Методы: @string.Join(", ", Model.Settings.ForecastMethodKeys.DefaultIfEmpty(ForecastMethods.ArpsModified).Select(ForecastMethods.Resolve).Select(item => item.Title)).
+        Ретроспектива: @RetroMethods.Title(Model.RetroMethod).
+        Предельный темп Dmin: @Model.Settings.TerminalDeclinePerYear.ToString("0%").
+        Параметры и методы меняются в окне «Настройки расчёта».
+    </p>
+    <div class="row g-3 mt-1">
+        <div class="col-md-3">
+            <label class="text-muted" for="maWindow">Окно среднего, сут</label>
+            <input id="maWindow" class="gtm-input mt-1" type="number" min="2" max="60" name="MaWindow" value="@Model.MaWindow" />
+        </div>
+        <div class="col-md-5">
+            <label class="d-flex gap-2 align-items-start mt-4">
+                <input asp-for="IncludePlans" />
+                <span>
+                    <strong>Учитывать планы мероприятий</strong>
+                    <span class="d-block text-muted">
+                        К базовому прогнозу Qн добавляется ожидаемый прирост от запланированных работ по скважине
+                        @(Model.IsPlastTarget ? "(или скважинам пласта)" : "") с затуханием эффекта.
+                    </span>
+                </span>
+            </label>
+        </div>
+        <div class="col-md-4 d-flex align-items-end gap-2 flex-wrap">
+            <button class="btn-primary-gtm" type="submit" name="RunAll" value="false">Выполнить прогноз</button>
+            <button class="btn-ghost" type="submit" name="RunAll" value="true">
+                @(Model.IsPlastTarget ? "Все пласты" : "Все скважины")
+            </button>
+        </div>
+    </div>
+    @if (Model.DataFrom.HasValue && Model.DataTo.HasValue)
+    {
+        <p class="text-muted small mb-0 mt-3">История для прогноза: @Model.DataFrom.Value.ToString("dd.MM.yyyy") — @Model.DataTo.Value.ToString("dd.MM.yyyy").</p>
+    }
+</form>
+
+@if ((Model.IsMethodSelected(ForecastMethods.Fetkovich) || Model.IsMethodSelected(ForecastMethods.Blasingame)) && !string.IsNullOrWhiteSpace(Model.FlowSummary))
+{
+    <div class="panel">
+        <strong>Давление и свойства для Фетковича и Блазингейма</strong>
+        <p class="mb-0 text-muted">@Model.FlowSummary</p>
+    </div>
+}
+@if (!string.IsNullOrWhiteSpace(Model.AppliedPlansNotice))
+{
+    <div class="alert alert-info">@Model.AppliedPlansNotice</div>
+}
+
+@if (Model.RunAll && Model.BatchRows.Count > 0)
+{
+    <div class="panel mb-3">
+        <strong>Сводка прогноза: @(Model.IsPlastTarget ? "все пласты" : "все скважины")</strong>
+        <p class="text-muted small mb-0">
+            EUR — накопленный прогноз на горизонт.
+            @(Model.IncludePlans ? "Колонка «EUR с планами» учитывает прирост от мероприятий." : "Включите «Учитывать планы мероприятий», чтобы сравнить базу и сценарий с работами.")
+        </p>
+    </div>
+    <div class="panel p-0 mb-3">
+        <div class="table-wrap">
+            <table class="table-clean">
+                <thead>
+                    <tr>
+                        <th>Объект</th>
+                        <th>Лучший метод</th>
+                        <th>MAE</th>
+                        <th>EUR (база)</th>
+                        @if (Model.IncludePlans)
+                        {
+                            <th>EUR с планами</th>
+                        }
+                        <th>Статус</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var row in Model.BatchRows)
+                {
+                    <tr>
+                        <td><a href="@row.DetailUrl">@row.Title</a></td>
+                        <td>@(row.BestMethod ?? "—")</td>
+                        <td>@(row.Mae?.ToString("0.00", ru) ?? "—")</td>
+                        <td>@(row.Eur?.ToString("0.00", ru) ?? "—")</td>
+                        @if (Model.IncludePlans)
+                        {
+                            <td class="@(row.EurWithPlans.HasValue ? "stat-tone-ok" : null)"><strong>@(row.EurWithPlans?.ToString("0.00", ru) ?? "—")</strong></td>
+                        }
+                        <td>@(row.Success ? "Готово" : row.Message)</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@if (Model.IsPlastTarget && Model.PlastLife != null && Model.ForecastRun)
+{
+    <div class="panel insight-panel">
+        <h3 class="h6 fw-bold mb-2">Сколько хватит запасов</h3>
+        <p class="mb-0">@Model.PlastLife.Summary</p>
+    </div>
+}
+
+@if (!Model.RunAll && !Model.ForecastRun && Model.ForecastResult == null)
+{
+    <div class="alert alert-info">
+        @(Model.IsPlastTarget
+            ? "Выберите методы и нажмите «Выполнить прогноз» для остаточных запасов, давления и других параметров пласта."
+            : "Выберите методы и нажмите «Выполнить прогноз». Рекомендуется гиперболический Арпс (DCA) с EUR и P10/P50/P90.")
+    </div>
+}
+else if (!Model.RunAll && Model.Result is { IsSuccess: false })
+{
+    <div class="alert alert-warning">@Model.Result.ErrorMessage</div>
+}
+else if (!Model.RunAll && !string.IsNullOrEmpty(Model.ForecastResult?.Notice))
+{
+    <div class="alert alert-info">@Model.ForecastResult.Notice</div>
+}
+else if (!Model.RunAll && Model.ForecastResult != null)
+{
+    var bestMae = Model.ForecastResult.Methods.Min(item => item.Mae);
+    <div class="pill-tabs">
+        @foreach (var item in Model.ActiveParameters)
+        {
+            <a class="@(item.Key == Model.SelectedParameter.Key ? "active" : null)" href="@Model.ForecastLink(Model.Mode, item.Key)">@item.Title</a>
+        }
+    </div>
+    <div class="pill-tabs">
+        <a class="@(Model.Mode == "chart" ? "active" : null)" href="@Model.ForecastLink("chart")">Графическое</a>
+        <a class="@(Model.Mode == "table" ? "active" : null)" href="@Model.ForecastLink("table")">Табличное</a>
+    </div>
+
+    <div class="kpi-grid">
+        @foreach (var method in Model.ForecastResult.Methods)
+        {
+            var tone = !method.Reliable
+                ? KpiTone.Bad
+                : method.Key == Model.ForecastResult.BestKey
+                    ? KpiTone.Ok
+                    : KpiTone.MaeRank(method.Mae, bestMae);
+            <div class="kpi @tone">
+                <span>@method.Title @(method.Key == Model.ForecastResult.BestKey && method.Reliable ? "· для решения" : method.Reliable ? "" : "· не продолжил замер")</span>
+                <strong>@method.Mae.ToString("0.00", ru)</strong>
+                <span class="d-block mt-1">MAE, @Model.SelectedParameter.Unit · @method.Formula</span>
+                @if (method.Eur.HasValue)
+                {
+                    <span class="d-block mt-1">Накоплено за горизонт: @method.Eur.Value.ToString("0.00", ru) @ForecastCalculator.StockFromUnit(Model.SelectedParameter.Unit)</span>
+                }
+                @if (method.EurP10.HasValue && method.EurP90.HasValue)
+                {
+                    <span class="d-block">P10/P50/P90: @method.EurP10?.ToString("0.0", ru) / @method.EurP50?.ToString("0.0", ru) / @method.EurP90?.ToString("0.0", ru)</span>
+                }
+            </div>
+        }
+    </div>
+    <p class="text-muted small">Зелёная карточка — метод, который продолжил последний замер и ближе остальных к истории. Красная при обрыве прогноза или заметно большем MAE. Жёлтая — промежуточный MAE.</p>
+    @if (!string.IsNullOrWhiteSpace(Model.ForecastResult.Advice))
+    {
+        <p class="mb-3">@Model.ForecastResult.Advice</p>
+    }
+
+    @if (Model.Mode == "table")
+    {
+        <div class="panel p-0">
+            <div class="table-wrap">
+                <table class="table-clean">
+                    <thead>
+                        <tr>
+                            <th>Дата</th>
+                            <th>Факт, @Model.SelectedParameter.Unit</th>
+                            @foreach (var method in Model.ForecastResult.Methods)
+                            {
+                                <th>@method.Title</th>
+                            }
+                            <th>Тип</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var point in Model.ForecastResult.Points)
+                        {
+                            <tr class="@(point.IsForecast ? "forecast-row" : null)">
+                                <td>@point.Date.ToString("dd.MM.yyyy")</td>
+                                <td>@(point.Fact?.ToString("0.00", ru) ?? "—")</td>
+                                @foreach (var method in Model.ForecastResult.Methods)
+                                {
+                                    <td>@point.Values[method.Key].ToString("0.00", ru)</td>
+                                }
+                                <td>@(point.IsForecast ? "Прогноз" : "История")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="pill-tabs" id="forecastParamToggles">
+            @foreach (var item in Model.ActiveParameters)
+            {
+                <button type="button" class="chip @(item.Key == Model.SelectedParameter.Key ? "active" : null)" data-forecast-param="@item.Key">@item.Title</button>
+            }
+        </div>
+        <div class="panel">
+            <div class="chart-box"><canvas id="forecastChart"></canvas></div>
+        </div>
+    }
+}

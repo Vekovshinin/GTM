@@ -1,0 +1,77 @@
+@model GTM.Pages.Constructor.WorkspaceModel
+@using System.Globalization
+@{
+    var ru = CultureInfo.GetCultureInfo("ru-RU");
+    var report = Model.OpenReport!;
+    var bulletin = Model.Bulletin;
+}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 no-print">
+    <a class="btn-ghost" href="/constructor/@Model.Job.Id/report">К списку отчётов</a>
+    <span class="text-muted small">@report.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm") · @report.CreatedBy</span>
+</div>
+
+<div class="panel">
+    <h2 class="h4 fw-bold mb-2">@report.Name</h2>
+    <p class="mb-0">@(bulletin?.Headline)</p>
+</div>
+
+@if (bulletin == null)
+{
+    <div class="alert alert-warning">Текст отчёта не сохранился. Создайте его ещё раз.</div>
+}
+else
+{
+    <div class="panel">
+        <h3 class="h6 fw-bold">Сводка</h3>
+        <ul class="insight-list">
+            @foreach (var line in bulletin.Summary) { <li>@line</li> }
+            @foreach (var line in bulletin.Fund) { <li>@line</li> }
+        </ul>
+    </div>
+
+    @if (bulletin.Wells.Count > 0)
+    {
+        <div class="panel p-0">
+            <div class="table-wrap">
+                <table class="table-clean">
+                    <thead>
+                        <tr>
+                            <th>Скважина</th><th>Пласт</th><th>Qн, т/сут</th><th>Qг</th><th>Обв., %</th><th>Падение, %</th>
+                            @if (report.IncludeForecast) { <th>Прогноз, т</th> }
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var line in bulletin.Wells)
+                    {
+                        <tr>
+                            <td><a href="/constructor/@Model.Job.Id/forecast?Target=well&WellId=@line.WellId&PeriodFrom=@report.PeriodFrom.ToString("yyyy-MM-dd")&PeriodTo=@report.PeriodTo.ToString("yyyy-MM-dd")&Horizon=@report.HorizonDays">@line.Name</a></td>
+                            <td>@line.Plast</td>
+                            <td>@line.Oil.ToString("0.0", ru)</td>
+                            <td>@line.Gas.ToString("0.0", ru)</td>
+                            <td>@line.WaterCut.ToString("0.0", ru)</td>
+                            <td>@line.DeclinePercent.ToString("0.0", ru)</td>
+                            @if (report.IncludeForecast) { <td>@line.ForecastEur.ToString("0.0", ru)</td> }
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+
+    @if (bulletin.Forecast.Count > 0)
+    {
+        <div class="panel"><h3 class="h6 fw-bold">Прогноз</h3><ul class="insight-list">@foreach (var line in bulletin.Forecast) { <li>@line</li> }</ul></div>
+    }
+    @if (bulletin.Quality.Count > 0)
+    {
+        <div class="panel"><h3 class="h6 fw-bold">Качество данных</h3><ul class="insight-list">@foreach (var line in bulletin.Quality) { <li>@line</li> }</ul></div>
+    }
+    @if (bulletin.Plans.Count > 0)
+    {
+        <div class="panel"><h3 class="h6 fw-bold">Мероприятия и экономика</h3><ul class="insight-list">@foreach (var line in bulletin.Plans) { <li>@line</li> }</ul></div>
+    }
+}
+
+<partial name="Work/_ReportInterventions" model="Model" />

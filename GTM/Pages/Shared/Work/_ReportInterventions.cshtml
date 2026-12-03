@@ -1,0 +1,103 @@
+@model GTM.Pages.Constructor.WorkspaceModel
+@{
+    var effect = Model.InterventionEffect;
+}
+@if (effect != null)
+{
+    <div class="panel">
+        <h3 class="h5 fw-bold mb-2">Влияние мероприятий</h3>
+        @if (effect.Items.Count == 0)
+        {
+            <p class="text-muted mb-0">По выбранному объекту мероприятий нет.</p>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="table-clean">
+                    <thead>
+                        <tr><th>Дата</th><th>Тип</th><th>Скважина</th><th>Пласт</th><th>Статус</th><th>Прирост, т/сут</th></tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var item in effect.Items)
+                    {
+                        <tr>
+                            <td>@item.When</td>
+                            <td>@item.Type</td>
+                            <td>@item.Well</td>
+                            <td>@item.Plast</td>
+                            <td>@item.Status</td>
+                            <td>@item.Gain</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+        @if (effect.ShowCharts)
+        {
+            @if (!string.IsNullOrWhiteSpace(effect.MissingMessage))
+            {
+                <p class="mt-3 mb-0"><a href="@effect.ForecastUrl">@effect.MissingMessage</a></p>
+            }
+            else
+            {
+                <div class="row g-3 mt-1">
+                    <div class="col-lg-6">
+                        <h4 class="h6 fw-bold">@effect.ParameterTitle без мероприятий</h4>
+                        @if (effect.WithoutPlans is { Found: true })
+                        {
+                            <p class="text-muted small mb-1">@effect.WithoutPlans.Method · расчёт @effect.WithoutPlans.When</p>
+                            <div class="chart-box"><canvas id="effectChartOff"></canvas></div>
+                        }
+                    </div>
+                    <div class="col-lg-6">
+                        <h4 class="h6 fw-bold">@effect.ParameterTitle с мероприятиями</h4>
+                        @if (effect.WithPlans is { Found: true })
+                        {
+                            <p class="text-muted small mb-1">@effect.WithPlans.Method · расчёт @effect.WithPlans.When</p>
+                            <div class="chart-box"><canvas id="effectChartOn"></canvas></div>
+                        }
+                        else
+                        {
+                            <p class="mb-0"><a href="@effect.WithPlansUrl">Выполните прогноз скважины с учётом мероприятий.</a></p>
+                        }
+                    </div>
+                </div>
+                <p class="text-muted small mt-2 mb-0">Графики взяты из уже выполненных прогнозов. Отчёт их не пересчитывает.</p>
+            }
+        }
+    </div>
+    @if (effect.ShowCharts && string.IsNullOrWhiteSpace(effect.MissingMessage))
+    {
+        <script src="~/lib/chart.js/chart.umd.min.js" asp-append-version="true"></script>
+        <script>
+            (function () {
+                const off = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(effect.WithoutPlans, new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase }));
+                const on = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(effect.WithPlans, new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase }));
+                function draw(id, block, color) {
+                    const canvas = document.getElementById(id);
+                    if (!canvas || !block || !block.found || !window.Chart) return;
+                    new Chart(canvas, {
+                        type: "line",
+                        data: {
+                            labels: block.labels,
+                            datasets: [
+                                { label: "Факт", data: block.fact, borderColor: "#94a3b8", backgroundColor: "#94a3b8", spanGaps: false, pointRadius: 0, tension: 0.1 },
+                                { label: block.method || "Прогноз", data: block.rate, borderColor: color, backgroundColor: color, spanGaps: false, pointRadius: 0, tension: 0.1 }
+                            ]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            interaction: { mode: "index", intersect: false },
+                            scales: { y: { beginAtZero: true, title: { display: true, text: "@effect.Unit" } } }
+                        }
+                    });
+                }
+                draw("effectChartOff", off, "#2563eb");
+                draw("effectChartOn", on, "#15803d");
+            })();
+        </script>
+    }
+}

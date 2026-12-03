@@ -1,0 +1,109 @@
+@page "/actualization"
+@model GTM.Pages.Actualization.IndexModel
+@using GTM.Models
+@using GTM.ViewModels
+@{
+    ViewData["Title"] = "Актуализация ГТМ";
+    ViewData["Crumbs"] = new (string Text, string? Url)[] { ("Моделирование", "/models"), ("Актуализация ГТМ", null) };
+}
+
+<h1 class="page-title">Актуализация ГТМ</h1>
+<p class="page-sub">Проверка оперативных замеров и поиск скважин, которым стоит планировать мероприятие. Сначала данные, потом работы.</p>
+
+<form method="get" class="panel">
+    <label class="text-muted">Месторождение / модель</label>
+    <select class="gtm-select mt-1" name="modelId" onchange="this.form.submit()">
+        @foreach (var item in Model.Models)
+        {
+            <option value="@item.Id" selected="@(Model.ModelId == item.Id ? "selected" : null)">@(item.FieldName ?? item.Name) · @item.Name</option>
+        }
+    </select>
+</form>
+
+@if (!string.IsNullOrEmpty(Model.Saved))
+{
+    <div class="alert alert-success">@Model.Saved</div>
+}
+
+@if (Model.Quality != null)
+{
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <h2 class="h6 fw-bold mb-0">Качество замеров</h2>
+        <form method="post" asp-page-handler="Mark">
+            <input type="hidden" name="modelId" value="@Model.ModelId" />
+            <button class="btn-primary-gtm" type="submit">Отметить проблемные замеры</button>
+        </form>
+    </div>
+    <div class="kpi-grid">
+        <div class="kpi @KpiTone.QualityIssues(Model.Quality.GapCount)"><span>Пропуски суток</span><strong>@Model.Quality.GapCount</strong></div>
+        <div class="kpi @KpiTone.QualityIssues(Model.Quality.DuplicateCount)"><span>Повтор даты</span><strong>@Model.Quality.DuplicateCount</strong></div>
+        <div class="kpi @KpiTone.QualityIssues(Model.Quality.OutlierCount)"><span>Выбросы дебита</span><strong>@Model.Quality.OutlierCount</strong></div>
+    </div>
+    @if (Model.Quality.GapCount == 0 && Model.Quality.DuplicateCount == 0 && Model.Quality.OutlierCount == 0)
+    {
+        <p class="text-muted small">Проверка отработала: в загруженной истории нет пропусков суток, повторных дат и выбросов дебита.</p>
+    }
+    @if (Model.Quality.Issues.Count > 0)
+    {
+    <div class="panel p-0 mb-4">
+        <div class="table-wrap">
+            <table class="table-clean">
+                <thead><tr><th>Скважина</th><th>Дата</th><th>Что не так</th><th>Пояснение</th></tr></thead>
+                <tbody>
+                @foreach (var issue in Model.Quality.Issues.Take(80))
+                {
+                    <tr>
+                        <td>@issue.WellId</td>
+                        <td>@(issue.Date?.ToString("dd.MM.yyyy") ?? "—")</td>
+                        <td>@(issue.Kind == "Gap" ? "Пропуск" : issue.Kind == "Duplicate" ? "Дубль" : issue.Kind == "Outlier" ? "Выброс" : issue.Kind)</td>
+                        <td>@issue.Message</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    }
+}
+
+<h2 class="h6 fw-bold">Претенденты на мероприятия</h2>
+<p class="text-muted small">Падение считается по последним трём неделям против предыдущих трёх, а не по всей истории. Газовая скважина сравнивается по Qг.</p>
+<div class="panel p-0 mb-3">
+    <div class="table-wrap">
+        <table class="table-clean">
+            <thead><tr><th>Скважина</th><th>Пласт</th><th>Qн</th><th>Qг</th><th>Обв., %</th><th>Падение, %</th><th>Работа</th><th>Приоритет</th></tr></thead>
+            <tbody>
+            @foreach (var item in Model.Candidates)
+            {
+                <tr>
+                    <td>
+                        @if (Model.ConstructorJobId > 0)
+                        {
+                            <a href="/constructor/@Model.ConstructorJobId/forecast?Target=well&WellId=@item.WellId&Parameter=@(item.IsGas ? "GasRate" : "OilRate")">@item.WellName</a>
+                        }
+                        else
+                        {
+                            @item.WellName
+                        }
+                    </td>
+                    <td>@item.PlastName</td>
+                    <td>@item.LastOilRate.ToString("0.0")</td>
+                    <td>@item.LastGasRate.ToString("0.0")</td>
+                    <td>@item.LastWaterCut.ToString("0.0")</td>
+                    <td>@item.OilDeclinePercent.ToString("0.0")</td>
+                    <td title="@item.SuggestionNote">@GtmInterventionTypes.TitleWithExpand(item.SuggestedType)</td>
+                    <td><strong>@item.Score.ToString("0.0")</strong></td>
+                </tr>
+            }
+            @if (Model.Candidates.Count == 0)
+            {
+                <tr><td colspan="8" class="text-muted">За последние недели явных претендентов нет: дебит не падает сверх порога.</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+@if (Model.ModelId.HasValue)
+{
+    <a class="btn-primary-gtm" href="/plans/create?modelId=@Model.ModelId">Создать программу мероприятий</a>
+}

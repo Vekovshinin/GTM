@@ -1,0 +1,176 @@
+is_global = true
+build_property.TargetFramework = net8.0
+build_property.TargetFrameworkIdentifier = .NETCoreApp
+build_property.TargetFrameworkVersion = v8.0
+build_property.TargetPlatformMinVersion = 
+build_property.UsingMicrosoftNETSdkWeb = true
+build_property.ProjectTypeGuids = 
+build_property.InvariantGlobalization = 
+build_property.PlatformNeutralAssembly = 
+build_property.EnforceExtendedAnalyzerRules = 
+build_property.EntryPointFilePath = 
+build_property._SupportedPlatformList = Linux,macOS,Windows
+build_property.RootNamespace = GTM
+build_property.RootNamespace = GTM
+build_property.ProjectDir = C:\7semestr\DIPLOM\GTM\GTM\
+build_property.EnableComHosting = 
+build_property.EnableGeneratedComInterfaceComImportInterop = 
+build_property.RazorLangVersion = 8.0
+build_property.SupportLocalizedComponentNames = 
+build_property.GenerateRazorMetadataSourceChecksumAttributes = 
+build_property.MSBuildProjectDirectory = C:\7semestr\DIPLOM\GTM\GTM
+build_property._RazorSourceGeneratorDebug = 
+build_property.EffectiveAnalysisLevelStyle = 8.0
+build_property.EnableCodeStyleSeverity = 
+
+[C:/7semestr/DIPLOM/GTM/GTM/Pages/Account/Login.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQWNjb3VudFxMb2dpbi5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/7semestr/DIPLOM/GTM/GTM/Pages/Account/Logout.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQWNjb3VudFxMb2dvdXQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/7semestr/DIPLOM/GTM/GTM/Pages/Actualization/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQWN0dWFsaXphdGlvblxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/7semestr/DIPLOM/GTM/GTM/Pages/Constructor/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ29uc3RydWN0b3JcQ3JlYXRlLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/7semestr/DIPLOM/GTM/GTM/Pages/Constructor/Edit.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ29uc3RydWN0b3JcRWRpdC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/7semestr/DIPLOM/GTM/GTM/Pages/Constructor/GtmRedirect.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ29uc3RydWN0b3JcR3RtUmVkaXJlY3QuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/7semestr/DIPLOM/GTM/GTM/Pages/Constructor/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ29uc3RydWN0b3JcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/7semestr/DIPLOM/GTM/GTM/Pages/Constructor/Interventions.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ29uc3RydWN0b3JcSW50ZXJ2ZW50aW9ucy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/7semestr/DIPLOM/GTM/GTM/Pages/Constructor/MeasurementEdit.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ29uc3RydWN0b3JcTWVhc3VyZW1lbnRFZGl0LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/7semestr/DIPLOM/GTM/GTM/Pages/Constructor/Settings.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ29uc3RydWN0b3JcU2V0dGluZ3MuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/7semestr/DIPLOM/GTM/GTM/Pages/Constructor/WellEdit.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ29uc3RydWN0b3JcV2VsbEVkaXQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/7semestr/DIPLOM/GTM/GTM/Pages/Constructor/Workspace.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ29uc3RydWN0b3JcV29ya3NwYWNlLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/7semestr/DIPLOM/GTM/GTM/Pages/Data.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcRGF0YS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/7semestr/DIPLOM/GTM/GTM/Pages/Error.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcRXJyb3IuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/7semestr/DIPLOM/GTM/GTM/Pages/Gss.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcR3NzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/7semestr/DIPLOM/GTM/GTM/Pages/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/7semestr/DIPLOM/GTM/GTM/Pages/Models/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTW9kZWxzXENyZWF0ZS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/7semestr/DIPLOM/GTM/GTM/Pages/Models/Details.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTW9kZWxzXERldGFpbHMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/7semestr/DIPLOM/GTM/GTM/Pages/Models/Edit.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTW9kZWxzXEVkaXQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/7semestr/DIPLOM/GTM/GTM/Pages/Models/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTW9kZWxzXEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/7semestr/DIPLOM/GTM/GTM/Pages/Plans/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUGxhbnNcQ3JlYXRlLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/7semestr/DIPLOM/GTM/GTM/Pages/Plans/Details.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUGxhbnNcRGV0YWlscy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/7semestr/DIPLOM/GTM/GTM/Pages/Plans/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUGxhbnNcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/7semestr/DIPLOM/GTM/GTM/Pages/Privacy.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUHJpdmFjeS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/7semestr/DIPLOM/GTM/GTM/Pages/Retro.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUmV0cm8uY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/7semestr/DIPLOM/GTM/GTM/Pages/Shared/Work/_Data.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU2hhcmVkXFdvcmtcX0RhdGEuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/7semestr/DIPLOM/GTM/GTM/Pages/Shared/Work/_Forecast.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU2hhcmVkXFdvcmtcX0ZvcmVjYXN0LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/7semestr/DIPLOM/GTM/GTM/Pages/Shared/Work/_Report.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU2hhcmVkXFdvcmtcX1JlcG9ydC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/7semestr/DIPLOM/GTM/GTM/Pages/Shared/Work/_ReportBulletin.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU2hhcmVkXFdvcmtcX1JlcG9ydEJ1bGxldGluLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/7semestr/DIPLOM/GTM/GTM/Pages/Shared/Work/_ReportInterventions.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU2hhcmVkXFdvcmtcX1JlcG9ydEludGVydmVudGlvbnMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/7semestr/DIPLOM/GTM/GTM/Pages/Shared/Work/_ReportList.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU2hhcmVkXFdvcmtcX1JlcG9ydExpc3QuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/7semestr/DIPLOM/GTM/GTM/Pages/Shared/Work/_ReportSettings.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU2hhcmVkXFdvcmtcX1JlcG9ydFNldHRpbmdzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/7semestr/DIPLOM/GTM/GTM/Pages/Shared/Work/_Retro.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU2hhcmVkXFdvcmtcX1JldHJvLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/7semestr/DIPLOM/GTM/GTM/Pages/Shared/_ValidationScriptsPartial.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU2hhcmVkXF9WYWxpZGF0aW9uU2NyaXB0c1BhcnRpYWwuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/7semestr/DIPLOM/GTM/GTM/Pages/Upload/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcVXBsb2FkXEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/7semestr/DIPLOM/GTM/GTM/Pages/_ViewImports.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcX1ZpZXdJbXBvcnRzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/7semestr/DIPLOM/GTM/GTM/Pages/_ViewStart.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcX1ZpZXdTdGFydC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/7semestr/DIPLOM/GTM/GTM/Pages/Shared/_Layout.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU2hhcmVkXF9MYXlvdXQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = b-nvm9fybjic

@@ -1,0 +1,564 @@
+@page "/constructor/{id:int}/{step?}"
+@model GTM.Pages.Constructor.WorkspaceModel
+@{
+    ViewData["Title"] = Model.Job.Name;
+    ViewData["Crumbs"] = new (string Text, string? Url)[]
+    {
+        ("Моделирование", "/models"),
+        ("Конструктор модели", "/constructor"),
+        (Model.Job.Name, null)
+    };
+    var id = Model.Job.Id;
+}
+
+<div class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
+    <div>
+        <div class="card-kicker">@(Model.Job.Model?.Name) · дата актуальности @Model.Job.AsOfDate.ToString("dd.MM.yyyy") · @Model.PvtStatus</div>
+        <h1 class="page-title">@Model.Job.Name</h1>
+        <p class="page-sub">@(string.IsNullOrWhiteSpace(Model.Job.Comment) ? "Рабочее окно актуализации интегрированной модели." : Model.Job.Comment)</p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        <a class="btn-ghost" href="/constructor/@Model.Job.Id/edit">Статус / правка</a>
+        <button class="btn-primary-gtm" type="button" id="openCalcSettings">Настройки расчёта</button>
+    </div>
+</div>
+
+<dialog id="calcSettings" class="calc-settings">
+    <form method="post" action="/constructor/settings/@id">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="ReturnUrl" value="/constructor/@Model.Job.Id/@Model.Step" />
+        <div class="calc-settings-head">
+            <div>
+                <h2 class="h5 fw-bold mb-1">Настройки ретроспективы и прогноза</h2>
+                <p class="text-muted small mb-0">Параметры применятся к следующему расчёту в этом окне.</p>
+            </div>
+            <button class="btn-ghost" type="button" id="closeCalcSettings">Закрыть</button>
+        </div>
+        <div class="calc-settings-body">
+            <h3 class="h6 fw-bold">Ретроспектива — чем считать базу</h3>
+            @foreach (var method in RetroMethods.All)
+            {
+                <label class="d-flex gap-2 mb-2">
+                    <input type="radio" name="Input.RetroMethod" value="@method.Key" checked="@(Model.Settings.RetroMethod == method.Key ? "checked" : null)" />
+                    <span><strong>@method.Title</strong><span class="d-block text-muted">@method.Description</span></span>
+                </label>
+            }
+            <h3 class="h6 fw-bold mt-3">Прогноз — методы добычи</h3>
+            @foreach (var method in ForecastMethods.All)
+            {
+                <label class="d-flex gap-2 mb-2">
+                    <input type="checkbox" name="Input.ForecastMethodKeys" value="@method.Key" checked="@(Model.Settings.ForecastMethodKeys.Contains(method.Key) ? "checked" : null)" />
+                    <span>
+                        <strong>@method.Title</strong>
+                        @if (method.Recommended) { <span class="tag">практика</span> }
+                        <span class="d-block text-muted">@method.Description</span>
+                    </span>
+                </label>
+            }
+            <div class="row g-3 mt-1">
+                <div class="col-md-3">
+                    <label class="text-muted">Горизонт, сут</label>
+                    <input class="gtm-input mt-1" type="number" name="Input.Horizon" value="@Model.Settings.Horizon" />
+                </div>
+                <div class="col-md-3">
+                    <label class="text-muted">Окно среднего, сут</label>
+                    <input class="gtm-input mt-1" type="number" name="Input.MaWindow" value="@Model.Settings.MaWindow" />
+                </div>
+                <div class="col-md-3">
+                    <label class="text-muted">Порог аномалии, %</label>
+                    <input class="gtm-input mt-1" type="number" step="0.5" name="Input.AnomalyPercent" value="@Model.Settings.AnomalyPercent.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+                </div>
+                <div class="col-md-3">
+                    <label class="text-muted">Dmin, доля/год</label>
+                    <input class="gtm-input mt-1" type="number" step="0.01" name="Input.TerminalDeclinePerYear" value="@Model.Settings.TerminalDeclinePerYear.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+                </div>
+            </div>
+            <h3 class="h6 fw-bold mt-4">Параметры на графиках</h3>
+            <p class="text-muted small">Если ничего не отмечено, считаются все параметры объекта.</p>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="fw-semibold mb-1">Скважина</div>
+                    @foreach (var item in MeasurementParameters.All)
+                    {
+                        <label class="d-block"><input type="checkbox" name="Input.ParameterKeys" value="@item.Key" checked="@(Model.Settings.ParameterKeys.Contains(item.Key) ? "checked" : null)" /> @item.Title</label>
+                    }
+                </div>
+                <div class="col-md-6">
+                    <div class="fw-semibold mb-1">Пласт</div>
+                    @foreach (var item in PlastParameters.All)
+                    {
+                        <label class="d-block"><input type="checkbox" name="Input.ParameterKeys" value="@item.Key" checked="@(Model.Settings.ParameterKeys.Contains(item.Key) ? "checked" : null)" /> @item.Title</label>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="calc-settings-foot">
+            <button class="btn-primary-gtm" type="submit">Сохранить</button>
+        </div>
+    </form>
+</dialog>
+<script>
+    (function () {
+        const dialog = document.getElementById("calcSettings");
+        document.getElementById("openCalcSettings")?.addEventListener("click", () => dialog?.showModal());
+        document.getElementById("closeCalcSettings")?.addEventListener("click", () => dialog?.close());
+    })();
+</script>
+
+<div class="tabs">
+    <a class="@(Model.Step == "data" ? "active" : null)" href="@Model.StepLink("data")">Исходные данные</a>
+    <a class="@(Model.Step == "retro" ? "active" : null)" href="@Model.StepLink("retro")">Ретроспективный расчёт</a>
+    <a class="@(Model.Step == "forecast" ? "active" : null)" href="@Model.StepLink("forecast")">Прогнозирование</a>
+    <a class="@(Model.Step == "report" ? "active" : null)" href="/constructor/@Model.Job.Id/report">Отчёт</a>
+</div>
+
+@if (Model.Step == "data")
+{
+    <partial name="Work/_Data" model="Model" />
+}
+else if (Model.Step == "retro")
+{
+    <partial name="Work/_Retro" model="Model" />
+}
+else if (Model.Step == "forecast")
+{
+    <partial name="Work/_Forecast" model="Model" />
+}
+else if (Model.OpenReport == null && Model.Mode == "create")
+{
+    <partial name="Work/_ReportSettings" model="Model" />
+}
+else if (Model.OpenReport == null)
+{
+    <partial name="Work/_ReportList" model="Model" />
+}
+else if (Model.OpenReport.Scope != "well")
+{
+    <partial name="Work/_ReportBulletin" model="Model" />
+}
+else
+{
+    <div class="mb-3 no-print"><a class="btn-ghost" href="/constructor/@Model.Job.Id/report">К списку отчётов</a></div>
+    <partial name="Work/_Report" model="Model" />
+}
+
+@section Styles {
+    @if (Model.Step == "data" && Model.Mode == "map")
+    {
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+        <style>
+            #map {
+                height: 68vh; width: 100%; border-radius: 12px; border: 1px solid #e7ebf2; background: #f8f9fa;
+                background-image: linear-gradient(#e9ecef 1px, transparent 1px), linear-gradient(90deg, #e9ecef 1px, transparent 1px);
+                background-size: 20px 20px;
+            }
+            .custom-well { background:#198754; border:2px solid #fff; border-radius:50%; width:14px; height:14px; }
+            .custom-well-inactive { background:#dc3545; border:2px solid #fff; border-radius:50%; width:14px; height:14px; }
+            .custom-inj { background:#0ea5e9; border:2px solid #fff; border-radius:3px; width:14px; height:14px; }
+            .custom-ukpg { background:#2f80ed; border:2px solid #fff; border-radius:4px; width:24px; height:24px; }
+            .custom-tooltip { background:transparent; border:none; box-shadow:none; color:#212529; font-weight:600; font-size:.8rem; text-shadow:-1px -1px 0 #fff,1px -1px 0 #fff,-1px 1px 0 #fff,1px 1px 0 #fff; }
+            .custom-tooltip::before { display:none; }
+            .legend-box { background:rgba(255,255,255,.95); padding:10px 15px; border-radius:8px; font-size:.85rem; border:1px solid #dee2e6; }
+        </style>
+    }
+}
+
+@section Scripts {
+    @if (Model.Step == "data" && Model.Mode == "map")
+    {
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+        <script src="~/js/gtm-map.js" asp-append-version="true"></script>
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                const raw = (@Html.Raw(Model.MapJson) || []).filter(o => Number.isFinite(o.coordinateX) && Number.isFinite(o.coordinateY));
+                const placed = window.GtmMap.prepare(raw.map(o => Object.assign({}, o, { x: o.coordinateX, y: o.coordinateY })));
+                const objects = placed.points;
+                const wellIcon = L.divIcon({ className: "custom-well", iconSize: [10, 10], iconAnchor: [5, 5] });
+                const wellInactiveIcon = L.divIcon({ className: "custom-well-inactive", iconSize: [10, 10], iconAnchor: [5, 5] });
+                const injIcon = L.divIcon({ className: "custom-inj", iconSize: [10, 10], iconAnchor: [5, 5] });
+                const ukpgIcon = L.divIcon({ className: "custom-ukpg", iconSize: [16, 16], iconAnchor: [8, 8] });
+
+                function kind(type) {
+                    const t = (type || "").toUpperCase();
+                    if (t === "UKPG" || t === "GTM" || t === "GCP") return "ukpg";
+                    if (t.includes("INJ") || t.includes("НАГН")) return "inj";
+                    return "well";
+                }
+
+                const map = L.map("map", { zoomControl: true, minZoom: 2, maxZoom: 18 });
+                GtmMap.tiles(map);
+                if (placed.reprojected) {
+                    const note = document.createElement("p");
+                    note.className = "text-muted small mt-2 mb-0";
+                    note.textContent = "Координаты приведены к подложке Нярминского: взаимное расположение скважин сохранено, фон карты один на все месторождения.";
+                    document.getElementById("map").insertAdjacentElement("afterend", note);
+                }
+
+                const bounds = [];
+                const hubs = objects.filter(o => kind(o.wellType) === "ukpg");
+                const lines = L.layerGroup().addTo(map);
+                const markers = L.layerGroup().addTo(map);
+                function point(o) { return [o.lat, o.lng]; }
+                objects.forEach(function (obj) {
+                    const xy = point(obj);
+                    bounds.push(xy);
+                    const k = kind(obj.wellType);
+                    const icon = k === "ukpg" ? ukpgIcon
+                        : k === "inj" ? injIcon
+                        : (obj.status === "Active" ? wellIcon : wellInactiveIcon);
+                    const marker = L.marker(xy, { icon: icon, zIndexOffset: k === "ukpg" ? 500 : 0 });
+                    marker.bindPopup(
+                        "<b>" + obj.name + "</b><br>ID: " + (obj.id || "—") +
+                        "<br>Тип: " + obj.wellType +
+                        "<br>Статус: " + obj.status +
+                        (obj.plastId ? "<br>Пласт: " + obj.plastId : "")
+                    );
+                    if (k === "ukpg") {
+                        marker.bindTooltip(obj.name, { permanent: true, direction: "top", className: "custom-tooltip", offset: [0, -12] });
+                    } else {
+                        marker.bindTooltip(obj.name, { direction: "top", offset: [0, -6] });
+                    }
+                    marker.addTo(markers);
+                });
+
+                function nearestHub(obj) {
+                    if (!hubs.length) return null;
+                    let best = hubs[0], bestD = Infinity;
+                    hubs.forEach(h => {
+                        const dx = h.x - obj.x, dy = h.y - obj.y;
+                        const d = dx * dx + dy * dy;
+                        if (d < bestD) { bestD = d; best = h; }
+                    });
+                    return best;
+                }
+
+                objects.forEach(function (obj) {
+                    const k = kind(obj.wellType);
+                    if (k === "ukpg") return;
+                    const hub = nearestHub(obj);
+                    if (!hub) return;
+                    const from = point(obj);
+                    const to = point(hub);
+                    const elbow = [from[0], to[1]];
+                    L.polyline([from, elbow, to], {
+                        color: k === "inj" ? "#7dd3fc" : "#64748b",
+                        weight: 1.5,
+                        opacity: 0.85,
+                        dashArray: obj.status === "Active" ? null : "4,4",
+                        lineJoin: "miter",
+                        lineCap: "butt"
+                    }).addTo(lines);
+                });
+
+                if (hubs.length > 1) {
+                    const unused = hubs.slice();
+                    const linked = [unused.shift()];
+                    while (unused.length) {
+                        let bestI = 0, bestJ = 0, bestD = Infinity;
+                        linked.forEach((a, i) => unused.forEach((b, j) => {
+                            const d = (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
+                            if (d < bestD) { bestD = d; bestI = i; bestJ = j; }
+                        }));
+                        const a = linked[bestI], b = unused.splice(bestJ, 1)[0];
+                        const pa = point(a), pb = point(b);
+                        L.polyline([pa, [pa[0], pb[1]], pb], {
+                            color: "#1d4ed8", weight: 3, opacity: 0.8, lineJoin: "miter"
+                        }).addTo(lines);
+                        linked.push(b);
+                    }
+                }
+
+                GtmMap.legend(map);
+                if (bounds.length === 1) map.setView(bounds[0], 12);
+                else if (bounds.length) map.fitBounds(bounds, { padding: [48, 48], maxZoom: 14 });
+                else map.setView([67.0, 77.1], 8);
+            });
+        </script>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.ChartJson) && Model.Step == "retro" && Model.Mode == "calc")
+    {
+        <script src="~/lib/chart.js/chart.umd.min.js" asp-append-version="true"></script>
+        <script>
+            const payload = @Html.Raw(Model.ChartJson);
+            const colors = payload.anomaly.map(flag => flag ? "#dc3545" : "#2f80ed");
+            new Chart(document.getElementById("retroChart"), {
+                type: "line",
+                data: {
+                    labels: payload.labels,
+                    datasets: [
+                        { label: "Коридор ±10%", data: payload.upper, borderWidth: 0, pointRadius: 0, backgroundColor: "rgba(34,160,107,.14)", fill: "+1" },
+                        { label: "Низ", data: payload.lower, borderWidth: 0, pointRadius: 0, fill: false },
+                        { label: "Расчёт", data: payload.calculated, borderColor: "#fd7e14", borderDash: [6, 4], pointRadius: 0, fill: false },
+                        { label: "Факт", data: payload.fact, borderColor: "#2f80ed", pointBackgroundColor: colors, pointBorderColor: colors, pointRadius: payload.anomaly.map(f => f ? 5 : 3), spanGaps: false, fill: false }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
+                    plugins: { legend: { labels: { filter: item => item.datasetIndex !== 1 } }, tooltip: { filter: item => item.datasetIndex >= 2 } },
+                    scales: { y: { beginAtZero: payload.unit !== "°C", title: { display: true, text: payload.title + ", " + payload.unit } } }
+                }
+            });
+        </script>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.ParameterChartJson) && Model.Step == "retro" && Model.Mode == "charts")
+    {
+        <script src="~/lib/chart.js/chart.umd.min.js" asp-append-version="true"></script>
+        <script>
+            const data = @Html.Raw(Model.ParameterChartJson);
+            const palette = { OilRate: "#2f80ed", LiquidRate: "#22a06b", GasRate: "#7c3aed", WaterRate: "#0ea5e9", BHP: "#f59e0b", WHP: "#ef4444", Temperature: "#111827", ReservoirPressure: "#f59e0b", RemainingOil: "#2f80ed", RemainingGas: "#7c3aed", DailyOilRate: "#22a06b", DailyGasRate: "#0ea5e9", WaterCut: "#0ea5e9", RecoveryFactorOil: "#ef4444", RecoveryFactorGas: "#fd7e14", Porosity: "#64748b", Permeability: "#111827" };
+            const chosen = new Set([Object.keys(data.series)[0]]);
+            const chart = new Chart(document.getElementById("paramChart"), {
+                type: "line",
+                data: { labels: data.labels, datasets: [] },
+                options: {
+                    responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
+                    scales: { y: { title: { display: true, text: "Значение" } } }
+                }
+            });
+            function redraw() {
+                const datasets = [];
+                for (const key of chosen) {
+                    datasets.push({
+                        label: data.titles[key] + ", факт",
+                        data: data.series[key],
+                        borderColor: palette[key],
+                        backgroundColor: palette[key],
+                        spanGaps: false,
+                        tension: 0,
+                        fill: false
+                    });
+                    if (data.calculated[key]) {
+                        datasets.push({
+                            label: data.titles[key] + ", расчёт",
+                            data: data.calculated[key],
+                            borderColor: palette[key],
+                            borderDash: [6, 4],
+                            pointRadius: 0,
+                            tension: 0,
+                            fill: false
+                        });
+                    }
+                }
+                chart.data.datasets = datasets;
+                chart.update();
+            }
+            document.querySelectorAll("[data-param]").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const key = btn.getAttribute("data-param");
+                    if (chosen.has(key)) { if (chosen.size > 1) chosen.delete(key); }
+                    else chosen.add(key);
+                    btn.classList.toggle("active", chosen.has(key));
+                    redraw();
+                });
+            });
+            redraw();
+        </script>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.ForecastJson) && Model.Step == "forecast" && Model.Mode != "table")
+    {
+        <script src="~/lib/chart.js/chart.umd.min.js" asp-append-version="true"></script>
+        <script>
+            const f = @Html.Raw(Model.ForecastJson);
+            const chosen = new Set([f.selected]);
+            const chart = new Chart(document.getElementById("forecastChart"), {
+                type: "line",
+                data: { labels: f.labels, datasets: [] },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: "index", intersect: false },
+                    scales: { y: { title: { display: true, text: "Значение" } } }
+                }
+            });
+            function redrawForecast() {
+                const datasets = [];
+                for (const key of chosen) {
+                    const parameter = f.parameters[key];
+                    if (!parameter) continue;
+                    datasets.push({
+                        label: parameter.title + ", факт",
+                        data: parameter.fact,
+                        borderColor: parameter.color,
+                        backgroundColor: parameter.color,
+                        spanGaps: false,
+                        tension: 0,
+                        fill: false
+                    });
+                    const markerByMethod = {
+                        arps_mod: { style: "rect", color: "#1d4ed8" },
+                        arps_hyp: { style: "triangle", color: "#7c3aed" },
+                        arps_harm: { style: "rectRot", color: "#0f766e" },
+                        arps_exp: { style: "circle", color: "#2563eb" },
+                        arps: { style: "circle", color: "#2563eb" },
+                        duong: { style: "star", color: "#c2410c" },
+                        fetkovich: { style: "cross", color: "#be123c" },
+                        blasingame: { style: "crossRot", color: "#a16207" },
+                        base: { style: "line", color: "#475569" },
+                        ma: { style: "rectRounded", color: "#0891b2" },
+                        trend: { style: "triangle", color: "#4d7c0f" }
+                    };
+                    Object.keys(parameter.methods).forEach(methodKey => {
+                        const method = parameter.methods[methodKey];
+                        const marker = markerByMethod[methodKey] || { style: "circle", color: parameter.color };
+                        const from = parameter.forecastFrom ?? 0;
+                        const data = (method.values || []).map((value, index) => {
+                            if (index < from - 1) return null;
+                            if (index === from - 1) {
+                                const fact = parameter.fact || [];
+                                for (let i = fact.length - 1; i >= 0; i--) {
+                                    if (fact[i] != null) return fact[i];
+                                }
+                                return null;
+                            }
+                            return value;
+                        });
+                        datasets.push({
+                            label: parameter.title + ", " + method.title,
+                            data: data,
+                            borderColor: marker.color,
+                            backgroundColor: marker.color,
+                            borderDash: method.dash,
+                            pointStyle: marker.style,
+                            pointRadius: data.map((_, index) => index >= from && (index - from) % 7 === 0 ? 5 : 0),
+                            pointHoverRadius: 7,
+                            spanGaps: false,
+                            tension: 0,
+                            fill: false
+                        });
+                    });
+                }
+                chart.data.datasets = datasets;
+                const firstKey = chosen.values().next().value;
+                const first = f.parameters[firstKey];
+                if (first && chart.options.scales && chart.options.scales.y && chart.options.scales.y.title) {
+                    chart.options.scales.y.title.text = first.title + (first.unit ? ", " + first.unit : "");
+                }
+                chart.update();
+            }
+            document.querySelectorAll("[data-forecast-param]").forEach(button => {
+                button.addEventListener("click", () => {
+                    const key = button.getAttribute("data-forecast-param");
+                    if (chosen.has(key)) { if (chosen.size > 1) chosen.delete(key); }
+                    else chosen.add(key);
+                    button.classList.toggle("active", chosen.has(key));
+                    redrawForecast();
+                });
+            });
+            redrawForecast();
+        </script>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.ReportChartJson) && Model.Step == "report")
+    {
+        <script src="~/lib/chart.js/chart.umd.min.js" asp-append-version="true"></script>
+        <script>
+            const r = @Html.Raw(Model.ReportChartJson);
+            function drawForecast(canvasId, panelId, block, yTitle) {
+                if (!block || !block.forecast) return;
+                document.getElementById(panelId).style.display = "";
+                const palette = { arps: "#dc3545", base: "#fd7e14", ma: "#22a06b", trend: "#7c3aed" };
+                const datasets = [
+                    { label: "Факт", data: block.forecast.fact, borderColor: "#2f80ed", backgroundColor: "#2f80ed", spanGaps: false, fill: false, pointRadius: 3 }
+                ];
+                Object.keys(block.forecast.methods).forEach(key => {
+                    const method = block.forecast.methods[key];
+                    datasets.push({
+                        label: method.title + (method.best ? " ★" : ""),
+                        data: method.values,
+                        borderColor: palette[key] || "#111827",
+                        borderDash: method.best ? [] : [6, 4],
+                        pointRadius: 0,
+                        fill: false
+                    });
+                });
+                new Chart(document.getElementById(canvasId), {
+                    type: "line",
+                    data: { labels: block.forecast.labels, datasets },
+                    options: {
+                        responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
+                        scales: { y: { beginAtZero: true, title: { display: true, text: yTitle } } }
+                    }
+                });
+            }
+            if (r.well) {
+                const oilColors = r.well.oilAnomaly.map(flag => flag ? "#dc3545" : "#2f80ed");
+                new Chart(document.getElementById("reportOilChart"), {
+                    type: "line",
+                    data: {
+                        labels: r.well.labels,
+                        datasets: [
+                            { label: "Расчёт", data: r.well.oilCalculated, borderColor: "#fd7e14", borderDash: [6, 4], pointRadius: 0, fill: false },
+                            { label: "Факт", data: r.well.oilFact, borderColor: "#2f80ed", pointBackgroundColor: oilColors, pointBorderColor: oilColors, pointRadius: r.well.oilAnomaly.map(f => f ? 5 : 3), spanGaps: false, fill: false }
+                        ]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
+                        scales: { y: { beginAtZero: true, title: { display: true, text: "т/сут" } } }
+                    }
+                });
+                new Chart(document.getElementById("reportRatesChart"), {
+                    type: "line",
+                    data: {
+                        labels: r.well.labels,
+                        datasets: [
+                            { label: "Нефть, т/сут", data: r.well.rates.oil, borderColor: "#2f80ed", spanGaps: false, fill: false },
+                            { label: "Жидкость, м³/сут", data: r.well.rates.liquid, borderColor: "#22a06b", spanGaps: false, fill: false },
+                            { label: "Вода, м³/сут", data: r.well.rates.water, borderColor: "#0ea5e9", spanGaps: false, fill: false }
+                        ]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
+                        scales: { y: { title: { display: true, text: "Значение" } } }
+                    }
+                });
+                new Chart(document.getElementById("reportAnomalyChart"), {
+                    type: "bar",
+                    data: {
+                        labels: r.well.anomalyCounts.map(item => item.title),
+                        datasets: [{ label: "Аномальных суток", data: r.well.anomalyCounts.map(item => item.count), backgroundColor: "#dc3545" }]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        scales: { y: { beginAtZero: true, ticks: { precision: 0 }, title: { display: true, text: "Суток" } } }
+                    }
+                });
+                drawForecast("reportForecastChart", "reportForecastPanel", r.well, "т/сут");
+            } else {
+                ["reportOilChart", "reportRatesChart", "reportAnomalyChart"].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.closest(".panel").style.display = "none";
+                });
+            }
+            if (r.plast) {
+                document.getElementById("reportPlastCharts").style.display = "";
+                new Chart(document.getElementById("reportPlastPressureChart"), {
+                    type: "line",
+                    data: {
+                        labels: r.plast.labels,
+                        datasets: [
+                            { label: "Pпл, атм", data: r.plast.pressure, borderColor: "#f59e0b", spanGaps: false, fill: false },
+                            { label: "Обводнённость, %", data: r.plast.waterCut, borderColor: "#0ea5e9", spanGaps: false, fill: false }
+                        ]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false } }
+                });
+                new Chart(document.getElementById("reportPlastReservesChart"), {
+                    type: "line",
+                    data: {
+                        labels: r.plast.labels,
+                        datasets: [
+                            { label: "Ост. нефть, тыс. т", data: r.plast.remainingOil, borderColor: "#2f80ed", spanGaps: false, fill: false },
+                            { label: "Ост. газ, млн м³", data: r.plast.remainingGas, borderColor: "#7c3aed", spanGaps: false, fill: false },
+                            { label: "Qн пласта, т/сут", data: r.plast.dailyOil, borderColor: "#22a06b", spanGaps: false, fill: false }
+                        ]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false } }
+                });
+                drawForecast("reportPlastForecastChart", "reportPlastForecastPanel", r.plast, "тыс. т");
+            }
+        </script>
+    }
+}

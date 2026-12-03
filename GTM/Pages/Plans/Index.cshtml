@@ -1,0 +1,24 @@
+@page "/plans"
+@model GTM.Pages.Plans.IndexModel
+@{
+    ViewData["Title"] = "Мероприятия";
+    ViewData["Crumbs"] = new (string Text, string? Url)[] { ("Моделирование", "/models"), ("Мероприятия", null) };
+}
+
+<h1 class="page-title">Мероприятия</h1>
+<p class="page-sub">Программа работ привязана к месторождению. Сначала актуализация показывает проблемные скважины, здесь из них собирают план.</p>
+
+<div class="card-grid">
+    <a class="plus-card" href="/plans/create" title="Новая программа">+</a>
+    @foreach (var card in Model.Items)
+    {
+        <a class="gtm-card" href="/plans/@card.Id">
+            <div class="card-kicker">@card.Field · @card.Created.ToLocalTime().ToString("dd.MM.yyyy")</div>
+            <h2 class="card-title">@card.Name</h2>
+            <div class="stat-row">
+                <div class="@(card.Count == 0 ? "stat-tone-warn" : "stat-tone-ok")">Работ<strong>@card.Count</strong></div>
+            </div>
+            <div class="card-foot"><span>@card.ModelName</span><span>@(card.Status == "Draft" ? "Черновик" : card.Status)</span></div>
+        </a>
+    }
+</div>

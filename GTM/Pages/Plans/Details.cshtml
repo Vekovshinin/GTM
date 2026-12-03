@@ -1,0 +1,216 @@
+@page "/plans/{id:int}"
+@model GTM.Pages.Plans.DetailsModel
+@using GTM.Models
+@using GTM.ViewModels
+@{
+    ViewData["Title"] = Model.Program.Name;
+    ViewData["Crumbs"] = new (string Text, string? Url)[] { ("Мероприятия", "/plans"), (Model.Program.Name, null) };
+}
+
+<div class="card-kicker">@(Model.Program.Model?.FieldName ?? Model.Program.Model?.Name)</div>
+<h1 class="page-title">@Model.Program.Name</h1>
+<p class="page-sub">Работы этого месторождения. Прогноз в конструкторе подхватит их, если включить «Учитывать планы мероприятий». Стоимость и окупаемость — оценка при цене нефти @GTM.Services.GtmEconomics.OilPriceRubPerTon.ToString("0") руб/т.</p>
+
+<div class="panel mb-3">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+            <h2 class="h6 fw-bold mb-1">Рекомендуемый план мероприятий</h2>
+            <p class="text-muted small mb-0">Система смотрит падение дебита и рост обводнённости и предлагает тип работы, скважину и ожидаемый прирост. Уже запланированные скважины не повторяет.</p>
+        </div>
+        @if (string.IsNullOrEmpty(Model.RecommendMode))
+        {
+            <a class="btn-primary-gtm" href="/plans/@Model.Program.Id?recommend=view">Просмотреть</a>
+        }
+    </div>
+
+    @if (Model.RecommendMode == "view")
+    {
+        <div class="table-wrap mt-3">
+            <table class="table-clean">
+                <thead><tr><th>Скважина</th><th>Тип</th><th>Пласт</th><th>Дата</th><th>Прирост, т/сут</th><th>Срок, сут</th><th>Окупаемость, сут</th><th>Почему</th></tr></thead>
+                <tbody>
+                @foreach (var item in Model.Proposal)
+                {
+                    var payback = GTM.Services.GtmEconomics.PaybackDays(item.Type, item.ExpectedOilGain);
+                    <tr>
+                        <td>@item.WellName</td>
+                        <td>@GtmInterventionTypes.TitleWithExpand(item.Type)</td>
+                        <td>@Model.PlastTitle(item.PlastId)</td>
+                        <td>@item.PlannedDate.ToString("dd.MM.yyyy")</td>
+                        <td>@item.ExpectedOilGain.ToString("0.0")</td>
+                        <td>@item.EffectDays</td>
+                        <td>@(payback is null ? "—" : payback.Value.ToString("0"))</td>
+                        <td>@item.Reason</td>
+                    </tr>
+                }
+                @if (Model.Proposal.Count == 0)
+                {
+                    <tr><td colspan="8" class="text-muted">Новых рекомендаций нет: кандидаты уже в плане или за последние недели фонд стабилен.</td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        @if (Model.Proposal.Count > 0)
+        {
+            <div class="d-flex gap-2 mt-3">
+                <form method="post" asp-page-handler="Accept">
+                    <button class="btn-primary-gtm" type="submit">Согласиться</button>
+                </form>
+                <a class="btn-ghost" href="/plans/@Model.Program.Id?recommend=edit">Редактировать</a>
+            </div>
+        }
+    }
+
+    @if (Model.RecommendMode == "edit")
+    {
+        <form method="post" asp-page-handler="SaveDraft" class="mt-3">
+            <div class="table-wrap">
+                <table class="table-clean">
+                    <thead><tr><th>Скважина</th><th>Тип</th><th>Пласт</th><th>Дата</th><th>Прирост Qн</th></tr></thead>
+                    <tbody>
+                    @for (var i = 0; i < Model.Proposal.Count; i++)
+                    {
+                        <tr>
+                            <td>
+                                @Model.Proposal[i].WellName
+                                <input type="hidden" name="Draft[@i].WellId" value="@Model.Proposal[i].WellId" />
+                                <input type="hidden" name="Draft[@i].WellName" value="@Model.Proposal[i].WellName" />
+                                <input type="hidden" name="Draft[@i].Reason" value="@Model.Proposal[i].Reason" />
+                                <input type="hidden" name="Draft[@i].EffectDays" value="@Model.Proposal[i].EffectDays" />
+                            </td>
+                            <td>
+                                <select class="gtm-select" name="Draft[@i].Type">
+                                    @foreach (var type in GtmInterventionTypes.All)
+                                    {
+                                        <option value="@type.Key" selected="@(Model.Proposal[i].Type == type.Key ? "selected" : null)">@type.Title</option>
+                                    }
+                                </select>
+                            </td>
+                            <td>
+                                <select class="gtm-select" name="Draft[@i].PlastId">
+                                    @foreach (var plast in Model.Plasts)
+                                    {
+                                        <option value="@plast.Id" selected="@(Model.Proposal[i].PlastId == plast.Id ? "selected" : null)">@Model.PlastTitle(plast.Id)</option>
+                                    }
+                                </select>
+                            </td>
+                            <td><input class="gtm-input" type="date" name="Draft[@i].PlannedDate" value="@Model.Proposal[i].PlannedDate.ToString("yyyy-MM-dd")" /></td>
+                            <td><input class="gtm-input" type="number" step="0.1" name="Draft[@i].ExpectedOilGain" value="@Model.Proposal[i].ExpectedOilGain.ToString(System.Globalization.CultureInfo.InvariantCulture)" /></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+            <button class="btn-primary-gtm mt-3" type="submit">Сохранить</button>
+        </form>
+    }
+</div>
+
+<form method="post" class="panel mb-3">
+    <h2 class="h6 fw-bold">Добавить работу</h2>
+    <div class="row g-3 align-items-end">
+        <div class="col-md-3">
+            <label class="text-muted">Тип</label>
+            <select class="gtm-select mt-1" asp-for="Input.Type">
+                @foreach (var type in GtmInterventionTypes.All)
+                {
+                    <option value="@type.Key">@type.Title (@type.FullName)</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="text-muted">Скважина</label>
+            <select class="gtm-select mt-1" asp-for="Input.WellId">
+                <option value="">—</option>
+                @foreach (var well in Model.AddableWells) { <option value="@well.Id">@Model.WellTitle(well.Id)</option> }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="text-muted">Пласт</label>
+            <select class="gtm-select mt-1" asp-for="Input.PlastId">
+                <option value="">—</option>
+                @foreach (var plast in Model.Plasts) { <option value="@plast.Id">@Model.PlastTitle(plast.Id)</option> }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="text-muted">Дата</label>
+            <input class="gtm-input mt-1" type="date" asp-for="Input.PlannedDate" />
+        </div>
+        <div class="col-md-2">
+            <label class="text-muted">Прирост, т/сут</label>
+            <input class="gtm-input mt-1" type="number" step="0.1" asp-for="Input.ExpectedOilGain" />
+        </div>
+        <div class="col-md-1">
+            <button class="btn-primary-gtm w-100" type="submit">+</button>
+        </div>
+    </div>
+</form>
+
+<div class="panel p-0 mb-3">
+    <div class="table-wrap">
+        <table class="table-clean">
+            <thead><tr><th>Тип</th><th>Скважина</th><th>Пласт</th><th>Дата</th><th>Прирост, т/сут</th><th>Срок, сут</th><th>Окупаемость, сут</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var item in Model.Program.Items.OrderByDescending(x => x.PlannedDate))
+            {
+                var payback = GTM.Services.GtmEconomics.PaybackDays(item.Type, item.ExpectedOilGain);
+                <tr>
+                    <td title="@GtmInterventionTypes.FullName(item.Type)">@GtmInterventionTypes.TitleWithExpand(item.Type)</td>
+                    <td>@Model.WellTitle(item.WellId)</td>
+                    <td>@Model.PlastTitle(item.PlastId)</td>
+                    <td>@item.PlannedDate.ToString("dd.MM.yyyy")</td>
+                    <td>@item.ExpectedOilGain.ToString("0.0")</td>
+                    <td>@item.EffectDecayDays</td>
+                    <td>@(payback is null ? "—" : payback.Value.ToString("0"))</td>
+                    <td>
+                        @if (item.WellId != null) { <a href="/plans/@Model.Program.Id?effectId=@item.Id">Эффект</a> }
+                        <form method="post" asp-page-handler="Delete" asp-route-itemId="@item.Id" class="d-inline">
+                            <button class="btn-ghost" type="submit">Убрать</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<h2 class="h6 fw-bold">Кого смотреть в первую очередь</h2>
+<div class="panel p-0">
+    <div class="table-wrap">
+        <table class="table-clean">
+            <thead><tr><th>Скважина</th><th>Пласт</th><th>Qн, т/сут</th><th>Обв., %</th><th>Падение, %</th><th>Работа</th><th>Приоритет</th></tr></thead>
+            <tbody>
+            @foreach (var item in Model.Candidates.Take(12))
+            {
+                <tr>
+                    <td>
+                        @if (Model.ConstructorJobId > 0)
+                        {
+                            <a href="/constructor/@Model.ConstructorJobId/forecast?Target=well&WellId=@item.WellId">@item.WellName</a>
+                        }
+                        else
+                        {
+                            @item.WellName
+                        }
+                    </td>
+                    <td>@item.PlastName</td>
+                    <td>@item.LastOilRate.ToString("0.0")</td>
+                    <td>@item.LastWaterCut.ToString("0.0")</td>
+                    <td>@item.OilDeclinePercent.ToString("0.0")</td>
+                    <td>@GtmInterventionTypes.TitleWithExpand(item.SuggestedType)</td>
+                    <td>@item.Score.ToString("0.0")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@if (Model.Effect != null)
+{
+    <div class="panel mt-3">
+        <p>@Model.Effect.Notice</p>
+        <p><strong>Дополнительная добыча:</strong> @Model.Effect.CumulativeAdditional.ToString("0.00") т</p>
+    </div>
+}
