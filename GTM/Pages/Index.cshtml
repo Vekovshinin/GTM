@@ -1,0 +1,170 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Дашборд";
+    ViewData["Crumbs"] = new (string Text, string? Url)[] { ("Дашборд", "/") };
+}
+
+<h1 class="page-title">Дашборд</h1>
+<p class="page-sub">Сводка по одному месторождению. Выберите его в списке — схема, добыча и пласт пересчитаются.</p>
+
+<div class="kpi-grid">
+    <div class="kpi @KpiTone.CountPresence(Model.ActiveFund)"><span>В работе, скв.</span><strong>@Model.ActiveFund</strong></div>
+    <div class="kpi @(Model.IdleFund > 0 ? KpiTone.Warn : KpiTone.Ok)"><span>Простой и ремонт</span><strong>@Model.IdleFund</strong></div>
+    <div class="kpi @KpiTone.OilRate(Model.LastOil)"><span>Нефть, т/сут</span><strong>@Model.LastOil.ToString("0.0")</strong></div>
+    <div class="kpi @KpiTone.CountPresence(Model.LastGas > 0 ? 1 : 0)"><span>Газ, тыс. м³/сут</span><strong>@Model.LastGas.ToString("0.0")</strong></div>
+    <div class="kpi @(Model.InjectorCount > 0 && Model.LastInjection <= 0 ? KpiTone.Warn : KpiTone.Ok)"><span>Закачка, м³/сут</span><strong>@Model.LastInjection.ToString("0.0")</strong></div>
+    <div class="kpi @KpiTone.WaterCutPercent(Model.LastWaterCut)"><span>Обводнённость</span><strong>@Model.LastWaterCut.ToString("0.0")%</strong></div>
+</div>
+
+<form method="get" id="fieldForm" class="panel mb-3">
+    <strong>Месторождения</strong>
+    <div class="d-flex flex-wrap gap-3 mt-2">
+        @foreach (var field in Model.Fields)
+        {
+            <label class="d-flex gap-2 align-items-center">
+                <input type="radio" name="field" value="@field.Id" checked="@(field.Selected ? "checked" : null)" onchange="document.getElementById('fieldForm').submit()" />
+                <span>@field.Title</span>
+            </label>
+        }
+        @if (Model.Fields.Count == 0)
+        {
+            <span class="text-muted">Моделей пока нет. Загрузите архив в каталоге.</span>
+        }
+    </div>
+</form>
+
+<div class="row g-3">
+    <div class="col-lg-5">
+        <div class="panel">
+            <h2 class="h6 fw-bold">Схема месторождения</h2>
+            <div id="scheme" style="height:420px;border-radius:12px;overflow:hidden;"></div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="panel">
+            <h2 class="h6 fw-bold">Текущая добыча</h2>
+            <p class="text-muted small mb-2">Нефть и жидкость на левой оси, обводнённость справа. Газ — в карточке сверху, у него другой масштаб.</p>
+            <div class="chart-box"><canvas id="prodChart"></canvas></div>
+        </div>
+    </div>
+    <div class="col-12">
+        <div class="panel">
+            <h2 class="h6 fw-bold">Состояние пласта</h2>
+            <p class="text-muted small">Остаточные запасы нефти на фоне начальных и текущее пластовое давление.</p>
+            <div class="chart-box"><canvas id="plastChart"></canvas></div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        .dash-well { background:#198754; border:2px solid #fff; border-radius:50%; width:10px; height:10px; }
+        .dash-inj { background:#0ea5e9; border:2px solid #fff; border-radius:3px; width:10px; height:10px; }
+        .dash-ukpg { background:#2f80ed; border:2px solid #fff; border-radius:3px; width:14px; height:14px; }
+        .dash-tip { background:transparent; border:none; box-shadow:none; font-weight:700; font-size:12px; }
+        .dash-tip::before { display:none; }
+    </style>
+}
+
+@section Scripts {
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="~/js/gtm-map.js" asp-append-version="true"></script>
+    <script src="~/lib/chart.js/chart.umd.min.js"></script>
+    <script>
+        const wells = @Html.Raw(Model.SchemeJson);
+        const box = document.getElementById("scheme");
+        if (box && wells.length && window.L && window.GtmMap) {
+            const placed = GtmMap.prepare(wells);
+            const map = L.map(box, { zoomControl: true });
+            GtmMap.tiles(map);
+            const pt = w => [w.lat, w.lng];
+            if (placed.reprojected) {
+                const note = document.createElement("p");
+                note.className = "text-muted small mb-0 mt-2";
+                note.textContent = "Координаты этого месторождения приведены к подложке Нярминского: взаимное расположение объектов сохранено, фон карты один и тот же.";
+                box.insertAdjacentElement("afterend", note);
+            }
+            const kind = t => {
+                const u = (t || "").toUpperCase();
+                if (u === "UKPG" || u === "GTM" || u === "GCP") return "ukpg";
+                if (u.includes("INJ") || u.includes("НАГН")) return "inj";
+                return "well";
+            };
+            const icon = {
+                well: L.divIcon({ className: "dash-well", iconSize: [10, 10], iconAnchor: [5, 5] }),
+                inj: L.divIcon({ className: "dash-inj", iconSize: [10, 10], iconAnchor: [5, 5] }),
+                ukpg: L.divIcon({ className: "dash-ukpg", iconSize: [14, 14], iconAnchor: [7, 7] })
+            };
+            const hubs = placed.points.filter(w => kind(w.type) === "ukpg");
+            const bounds = [];
+            placed.points.forEach(w => {
+                const k = kind(w.type);
+                if (k !== "ukpg") {
+                    const hub = hubs.reduce((best, h) => {
+                        const d = (h.x - w.x) ** 2 + (h.y - w.y) ** 2;
+                        return !best || d < best.d ? { h, d } : best;
+                    }, null);
+                    if (hub) {
+                        const a = pt(w), b = pt(hub.h);
+                        L.polyline([a, [a[0], b[1]], b], { color: "#64748b", weight: 1.4, opacity: 0.8 }).addTo(map);
+                    }
+                }
+                const marker = L.marker(pt(w), { icon: icon[k] }).addTo(map);
+                if (k === "ukpg") marker.bindTooltip(w.name, { permanent: true, direction: "top", className: "dash-tip", offset: [0, -10] });
+                else marker.bindTooltip(w.name, { direction: "top" });
+                bounds.push(pt(w));
+            });
+            GtmMap.legend(map);
+            if (bounds.length) map.fitBounds(bounds, { padding: [28, 28], maxZoom: 13 });
+        } else if (box) {
+            box.innerHTML = "<div class='text-muted p-3'>Нет координат скважин.</div>";
+        }
+
+        const prod = @Html.Raw(Model.ProductionJson);
+        if (prod.labels && prod.labels.length) {
+            new Chart(document.getElementById("prodChart"), {
+                type: "line",
+                data: {
+                    labels: prod.labels,
+                    datasets: [
+                        { label: "Нефть, т/сут", data: prod.oil, borderColor: "#2f80ed", backgroundColor: "#2f80ed", yAxisID: "y", tension: 0.15, pointRadius: 0 },
+                        { label: "Жидкость, м³/сут", data: prod.liquid, borderColor: "#22a06b", backgroundColor: "#22a06b", yAxisID: "y", tension: 0.15, pointRadius: 0 },
+                        { label: "Обводнённость, %", data: prod.waterCut, borderColor: "#f59e0b", backgroundColor: "#f59e0b", yAxisID: "y1", tension: 0.15, pointRadius: 2 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    interaction: { mode: "index", intersect: false },
+                    scales: {
+                        y: { type: "linear", position: "left", beginAtZero: true, title: { display: true, text: "Добыча" } },
+                        y1: { type: "linear", position: "right", min: 0, max: 100, grid: { drawOnChartArea: false }, title: { display: true, text: "Обводнённость, %" } }
+                    }
+                }
+            });
+        }
+
+        const plast = @Html.Raw(Model.PlastJson);
+        if (plast.labels && plast.labels.length) {
+            new Chart(document.getElementById("plastChart"), {
+                type: "bar",
+                data: {
+                    labels: plast.labels,
+                    datasets: [
+                        { label: "Начальные запасы, тыс. т", data: plast.initial, backgroundColor: "#c5d9f8", yAxisID: "y" },
+                        { label: "Остаточные, тыс. т", data: plast.remaining, backgroundColor: "#2f80ed", yAxisID: "y" },
+                        { label: "Pпл, атм", data: plast.pressure, backgroundColor: "#f59e0b", yAxisID: "y1" }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: { type: "linear", position: "left", beginAtZero: true, title: { display: true, text: "Запасы, тыс. т" } },
+                        y1: { type: "linear", position: "right", beginAtZero: true, grid: { drawOnChartArea: false }, title: { display: true, text: "Давление, атм" } }
+                    }
+                }
+            });
+        }
+    </script>
+}

@@ -1,0 +1,31 @@
+@page "/account/login"
+@model GTM.Pages.Account.LoginModel
+@{
+    Layout = null;
+    ViewData["Title"] = "Вход";
+}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Вход — ГТМ</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
+</head>
+<body class="app-body" style="display:grid;place-items:center;min-height:100vh;padding:24px;">
+    <form method="post" class="panel" style="width:min(420px,100%);">
+        <h1 class="page-title" style="font-size:22px;">Вход в систему ГТМ</h1>
+        <p class="text-muted mb-3">Демо: admin/admin, engineer/engineer, geologist/geologist, manager/manager</p>
+        @if (!string.IsNullOrEmpty(Model.Error))
+        {
+            <div class="alert alert-danger">@Model.Error</div>
+        }
+        <label class="text-muted">Логин</label>
+        <input class="gtm-input mt-1 mb-3" asp-for="Input.Login" autocomplete="username" />
+        <label class="text-muted">Пароль</label>
+        <input class="gtm-input mt-1 mb-3" asp-for="Input.Password" autocomplete="current-password" />
+        <button class="btn-primary-gtm w-100" type="submit">Войти</button>
+    </form>
+</body>
+</html>

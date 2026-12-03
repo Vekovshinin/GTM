@@ -1,0 +1,16 @@
+﻿ID;Name;Type;Status;CoordX;CoordY;PlastID
+UKPG_SU;УКПГ Северный Увал;UKPG;Active;65.1200;73.5100;
+W_301;Скв. 301;WELL;Active;65.0850;73.5280;L_A
+W_302;Скв. 302;WELL;Active;65.0920;73.5350;L_A
+W_303;Скв. 303;WELL;Active;65.0780;73.5410;L_A
+W_304;Скв. 304;WELL;Active;65.1010;73.5220;L_A
+W_305;Скв. 305;WELL;Active;65.1100;73.5480;L_B
+W_306;Скв. 306;WELL;Active;65.1180;73.5550;L_B
+W_307;Скв. 307;WELL;Active;65.1250;73.5320;L_B
+W_308;Скв. 308;WELL;Inactive;65.1320;73.5450;L_B
+W_309;Скв. 309;WELL;Active;65.0700;73.5600;L_C
+W_310;Скв. 310;WELL;Active;65.0600;73.5520;L_C
+W_311;Скв. 311;WELL;Active;65.0550;73.5380;L_C
+W_312;Скв. 312;WELL;Active;65.1450;73.5250;L_A
+INJ_41;Нагн. 41;Injection;Active;65.0950;73.5600;L_A
+INJ_42;Нагн. 42;Injection;Active;65.1300;73.5650;L_B

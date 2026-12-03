@@ -1,0 +1,114 @@
+﻿@using System.Security.Claims
+@{
+    var page = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
+    bool Is(string value) => page.StartsWith(value, StringComparison.OrdinalIgnoreCase);
+    var modelingOpen = Is("/Models") || Is("/Constructor") || Is("/Upload") || Is("/Actualization") || Is("/Plans");
+    var crumbs = ViewData["Crumbs"] as IReadOnlyList<(string Text, string? Url)>;
+    var display = User.FindFirstValue("display") ?? User.Identity?.Name ?? "Гость";
+    var role = User.FindFirstValue(ClaimTypes.Role) ?? "";
+    var initial = string.IsNullOrWhiteSpace(display) ? "?" : display.Trim()[0].ToString().ToUpperInvariant();
+}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — ГТМ</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="app-body">
+    <div class="app-frame">
+        <aside class="app-sidebar" id="sidebar">
+            <a class="app-brand" asp-page="/Index">
+                <div class="brand-dots">
+                    <span class="dot-r"></span><span class="dot-b"></span>
+                    <span class="dot-c"></span><span class="dot-o"></span>
+                </div>
+                <div>
+                    <div class="brand-title">Цифровое<br />месторождение</div>
+                    <div class="brand-badges">
+                        <span class="brand-badge badge-blue">ГТМ</span>
+                        <span class="brand-badge badge-red">ДИПЛОМ</span>
+                    </div>
+                </div>
+            </a>
+
+            <nav class="app-nav">
+                <a class="nav-link-item @(Is("/Index") ? "active" : null)" asp-page="/Index">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                    Дашборд
+                </a>
+
+                <button class="nav-group-btn" type="button" data-bs-toggle="collapse" data-bs-target="#modelingMenu" aria-expanded="@(modelingOpen ? "true" : "false")">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 4 7.5 12 12l8-4.5L12 3Z"/><path d="M4 12 12 16.5 20 12"/><path d="M4 16.5 12 21l8-4.5"/></svg>
+                    Моделирование
+                    <span class="nav-caret">▾</span>
+                </button>
+                <div class="nav-sub collapse @(modelingOpen ? "show" : null)" id="modelingMenu">
+                    <a class="@(Is("/Models") || Is("/Upload") ? "active" : null)" href="/models">Каталог моделей</a>
+                    <a class="@(Is("/Actualization") ? "active" : null)" href="/actualization">Актуализация ГТМ</a>
+                    <a class="@(Is("/Plans") ? "active" : null)" href="/plans">Мероприятия</a>
+                    <a class="@(Is("/Constructor") ? "active" : null)" href="/constructor">Конструктор модели</a>
+                </div>
+            </nav>
+
+            <div class="app-sidebar-foot">
+                ГТМ
+                <small>v 1.0</small>
+            </div>
+        </aside>
+
+        <div class="app-content">
+            <header class="app-topbar">
+                <div class="d-flex align-items-center gap-2">
+                    <button class="mobile-toggle" type="button" id="sidebarToggle" aria-label="Меню">☰</button>
+                    <div class="crumbs">
+                        @if (crumbs != null && crumbs.Count > 0)
+                        {
+                            for (var i = 0; i < crumbs.Count; i++)
+                            {
+                                if (i > 0) { <span> › </span> }
+                                if (!string.IsNullOrEmpty(crumbs[i].Url) && i < crumbs.Count - 1)
+                                {
+                                    <a href="@crumbs[i].Url">@crumbs[i].Text</a>
+                                }
+                                else
+                                {
+                                    <span>@crumbs[i].Text</span>
+                                }
+                            }
+                        }
+                    </div>
+                </div>
+                <div class="top-actions">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <div class="user-chip">
+                            <div class="user-meta">
+                                <strong>@display</strong>
+                                <span>@role</span>
+                            </div>
+                            <div class="avatar">@initial</div>
+                        </div>
+                        <a class="toolbar-link muted" href="/account/logout">Выход</a>
+                    }
+                </div>
+            </header>
+            <main class="app-main">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById("sidebarToggle")?.addEventListener("click", () => {
+            document.getElementById("sidebar")?.classList.toggle("open");
+        });
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

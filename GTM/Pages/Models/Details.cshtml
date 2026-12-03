@@ -1,0 +1,151 @@
+@page "/models/{id:int}"
+@model GTM.Pages.Models.DetailsModel
+@{
+    ViewData["Title"] = Model.Item.Name;
+    ViewData["Crumbs"] = new (string Text, string? Url)[]
+    {
+        ("Моделирование", "/models"),
+        ("Каталог моделей", "/models"),
+        ("Модели", $"/models/{Model.Item.Id}")
+    };
+    var types = Model.Objects.Select(item => item.WellType).Distinct().OrderBy(x => x).ToList();
+    var objects = Model.ObjectType == "all"
+        ? Model.Objects
+        : Model.Objects.Where(item => item.WellType == Model.ObjectType).ToList();
+    var categories = Model.Item.Files.Select(file => file.Category).Distinct().OrderBy(x => x).ToList();
+    var files = Model.FileCategory == "all"
+        ? Model.Item.Files
+        : Model.Item.Files.Where(file => file.Category == Model.FileCategory).ToList();
+}
+
+<div class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
+    <div>
+        <div class="card-kicker">Ред: @Model.Item.CreatedBy, @Model.Item.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</div>
+        <h1 class="page-title">@Model.Item.Name</h1>
+        <p class="text-muted small mb-0">@Model.PvtStatus</p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        @if (!string.IsNullOrWhiteSpace(Model.Item.ArchivePath))
+        {
+            <a class="btn-ghost" href="/models/@Model.Item.Id?handler=DownloadArchive">Скачать ZIP</a>
+        }
+        @if (Model.CanEdit)
+        {
+            <a class="btn-ghost" href="/models/@Model.Item.Id/edit">Изменить</a>
+            <form method="post" asp-page-handler="Delete" onsubmit="return confirm('Удалить модель?');">
+                <button class="btn-ghost" type="submit" style="color:#b42318">Удалить</button>
+            </form>
+        }
+        <a class="btn-primary-gtm" href="/constructor/create?modelId=@Model.Item.Id">Открыть в конструкторе</a>
+    </div>
+</div>
+@if (TempData["Error"] is string err)
+{
+    <div class="alert alert-warning">@err</div>
+}
+
+<div class="tabs">
+    <a class="@(Model.Tab == "description" ? "active" : null)" href="/models/@Model.Item.Id?tab=description">Описание</a>
+    <a class="@(Model.Tab == "objects" ? "active" : null)" href="/models/@Model.Item.Id?tab=objects">Объекты</a>
+    <a class="@(Model.Tab == "files" ? "active" : null)" href="/models/@Model.Item.Id?tab=files">Файлы</a>
+</div>
+
+@if (Model.Tab == "description")
+{
+    <div class="panel" style="max-width:720px">
+        <div class="mb-3">
+            <span class="text-muted">Наименование</span>
+            <input class="gtm-input mt-1" value="@Model.Item.Name" readonly />
+        </div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <span class="text-muted">Статус</span>
+                <input class="gtm-input mt-1" value="@(Model.Item.Status == "Loaded" ? "Загружена" : Model.Item.Status)" readonly />
+            </div>
+            <div class="col-md-6">
+                <span class="text-muted">Дата</span>
+                <input class="gtm-input mt-1" value="@Model.Item.AsOfDate.ToString("dd.MM.yyyy")" readonly />
+            </div>
+        </div>
+        <div class="mt-3">
+            <span class="text-muted">Комментарий</span>
+            <textarea class="gtm-area mt-1" readonly>@Model.Item.Comment</textarea>
+        </div>
+    </div>
+    <div class="meta-grid" style="max-width:720px">
+        <div><span>Месторождение</span><strong>@(Model.Item.FieldName ?? "—")</strong></div>
+        <div><span>Группа моделей</span><strong>@(Model.Item.GroupName ?? "—")</strong></div>
+        <div><span>ПО</span><strong>@Model.Item.Software</strong></div>
+        <div><span>Версия</span><strong>@Model.Item.Version</strong></div>
+    </div>
+}
+
+@if (Model.Tab == "objects")
+{
+    <div class="panel">
+        <label class="text-muted">Отображаемый тип</label>
+        <select class="gtm-select mt-1" onchange="location.href='/models/@Model.Item.Id?tab=objects&type='+this.value">
+            <option value="all" selected="@(Model.ObjectType == "all" ? "selected" : null)">Все типы</option>
+            @foreach (var type in types)
+            {
+                <option value="@type" selected="@(Model.ObjectType == type ? "selected" : null)">@type</option>
+            }
+        </select>
+    </div>
+    <div class="panel p-0">
+        <div class="table-wrap">
+            <table class="table-clean">
+                <thead>
+                    <tr><th>Тип объекта</th><th>Наименование</th><th>Статус</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in objects)
+                    {
+                        <tr>
+                            <td>@item.WellType</td>
+                            <td>@item.Name</td>
+                            <td>@WellFundStatuses.Title(item.FundStatus) · Кэкс @item.ExploitationFactor.ToString("0%")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@if (Model.Tab == "files")
+{
+    <div class="pill-tabs">
+        <a class="@(Model.FileCategory == "all" ? "active" : null)" href="/models/@Model.Item.Id?tab=files">Все</a>
+        @foreach (var category in categories)
+        {
+            <a class="@(Model.FileCategory == category ? "active" : null)" href="/models/@Model.Item.Id?tab=files&category=@category">@category</a>
+        }
+    </div>
+    <div class="panel p-0">
+        <div class="table-wrap">
+            <table class="table-clean">
+                <thead>
+                    <tr><th>Название</th><th>Расширение</th><th>Размер</th><th>Категория</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var file in files)
+                    {
+                        <tr>
+                            <td>@file.Name</td>
+                            <td>@file.Extension</td>
+                            <td>@(file.SizeBytes < 1024 ? $"{file.SizeBytes} Б" : $"{file.SizeBytes / 1024.0:0.0} КБ")</td>
+                            <td>@file.Category</td>
+                            <td>
+                                @if (!string.IsNullOrWhiteSpace(file.StoragePath))
+                                {
+                                    <a href="/models/@Model.Item.Id?handler=DownloadFile&fileId=@file.Id">Скачать</a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

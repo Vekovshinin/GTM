@@ -1,0 +1,43 @@
+@page "/models/{id:int}/edit"
+@model GTM.Pages.Models.EditModel
+@{
+    ViewData["Title"] = "Редактирование модели";
+    ViewData["Crumbs"] = new (string Text, string? Url)[] { ("Моделирование", "/models"), ("Каталог", "/models"), ("Редактирование", null) };
+}
+<h1 class="page-title">Редактирование модели</h1>
+<form method="post" class="panel" style="max-width:720px">
+    <input type="hidden" asp-for="Input.Id" />
+    <label class="text-muted">Наименование</label>
+    <input class="gtm-input mt-1 mb-3" asp-for="Input.Name" />
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label class="text-muted">Месторождение</label>
+            <input class="gtm-input mt-1" asp-for="Input.FieldName" />
+        </div>
+        <div class="col-md-6">
+            <label class="text-muted">Группа</label>
+            <input class="gtm-input mt-1" asp-for="Input.GroupName" />
+        </div>
+        <div class="col-md-4">
+            <label class="text-muted">Статус</label>
+            <select class="gtm-select mt-1" asp-for="Input.Status">
+                <option value="Loaded">Загружена</option>
+                <option value="Archived">Архив</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="text-muted">Дата актуальности</label>
+            <input class="gtm-input mt-1" type="date" asp-for="Input.AsOfDate" />
+        </div>
+        <div class="col-md-4">
+            <label class="text-muted">Версия</label>
+            <input class="gtm-input mt-1" asp-for="Input.Version" />
+        </div>
+    </div>
+    <label class="text-muted mt-3 d-block">Комментарий</label>
+    <textarea class="gtm-area mt-1 mb-3" asp-for="Input.Comment"></textarea>
+    <div class="d-flex gap-2">
+        <button class="btn-primary-gtm" type="submit">Сохранить</button>
+        <a class="btn-ghost" href="/models/@Model.Input.Id">Отмена</a>
+    </div>
+</form>

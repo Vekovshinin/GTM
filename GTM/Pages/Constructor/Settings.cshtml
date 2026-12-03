@@ -1,0 +1,86 @@
+@page "/constructor/settings/{id:int}"
+@model GTM.Pages.Constructor.SettingsModel
+@using GTM.ViewModels
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <title>Настройки расчёта — @Model.JobName</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
+</head>
+<body class="app-body" style="padding:20px;">
+    <h1 class="page-title">Настройки ретроспективы и прогноза</h1>
+    <p class="text-muted">@Model.JobName. Эти параметры использует рабочая область при следующем расчёте.</p>
+    @if (TempData["Saved"] != null)
+    {
+        <div class="alert alert-success">Сохранено. Вернитесь в рабочую область и нажмите «Рассчитать» или «Выполнить прогноз».</div>
+    }
+    <form method="post" class="panel">
+        <h2 class="h6 fw-bold">Ретроспектива — чем считать базу</h2>
+        @foreach (var method in RetroMethods.All)
+        {
+            <label class="d-flex gap-2 mb-2">
+                <input type="radio" name="Input.RetroMethod" value="@method.Key" checked="@(Model.Input.RetroMethod == method.Key ? "checked" : null)" />
+                <span><strong>@method.Title</strong><span class="d-block text-muted">@method.Description</span></span>
+            </label>
+        }
+
+        <h2 class="h6 fw-bold mt-3">Прогноз — методы добычи</h2>
+        <p class="text-muted small">Для нефтяного фонда основной практикой остаётся семейство Арпса. Гармоника и гипербола — частные случаи. Модифицированный Арпс не даёт b «раздуть» запасы: после порога Dmin кривая становится экспонентой. Дуонг — для долгого нестационарного притока.</p>
+        @foreach (var method in ForecastMethods.All)
+        {
+            <label class="d-flex gap-2 mb-2">
+                <input type="checkbox" name="Input.ForecastMethodKeys" value="@method.Key" checked="@(Model.Input.ForecastMethodKeys.Contains(method.Key) ? "checked" : null)" />
+                <span>
+                    <strong>@method.Title</strong>
+                    @if (method.Recommended) { <span class="tag">практика</span> }
+                    <span class="d-block text-muted">@method.Description</span>
+                </span>
+            </label>
+        }
+
+        <div class="row g-3 mt-2">
+            <div class="col-md-3">
+                <label class="text-muted">Горизонт, сут</label>
+                <input class="gtm-input mt-1" type="number" asp-for="Input.Horizon" />
+            </div>
+            <div class="col-md-3">
+                <label class="text-muted">Окно среднего, сут</label>
+                <input class="gtm-input mt-1" type="number" asp-for="Input.MaWindow" />
+            </div>
+            <div class="col-md-3">
+                <label class="text-muted">Порог аномалии, %</label>
+                <input class="gtm-input mt-1" type="number" step="0.5" asp-for="Input.AnomalyPercent" />
+            </div>
+            <div class="col-md-3">
+                <label class="text-muted" title="Минимальный годовой темп падения для модифицированного Арпса">Dmin, доля/год</label>
+                <input class="gtm-input mt-1" type="number" step="0.01" asp-for="Input.TerminalDeclinePerYear" />
+            </div>
+        </div>
+
+        <h2 class="h6 fw-bold mt-4">Параметры на графиках</h2>
+        <p class="text-muted small">Если ничего не отмечено, считаются все параметры объекта.</p>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="fw-semibold mb-1">Скважина</div>
+                @foreach (var item in MeasurementParameters.All)
+                {
+                    <label class="d-block"><input type="checkbox" name="Input.ParameterKeys" value="@item.Key" checked="@(Model.Input.ParameterKeys.Contains(item.Key) ? "checked" : null)" /> @item.Title</label>
+                }
+            </div>
+            <div class="col-md-6">
+                <div class="fw-semibold mb-1">Пласт</div>
+                @foreach (var item in PlastParameters.All)
+                {
+                    <label class="d-block"><input type="checkbox" name="Input.ParameterKeys" value="@item.Key" checked="@(Model.Input.ParameterKeys.Contains(item.Key) ? "checked" : null)" /> @item.Title</label>
+                }
+            </div>
+        </div>
+        <button class="btn-primary-gtm mt-4" type="submit">Сохранить</button>
+    </form>
+</body>
+</html>

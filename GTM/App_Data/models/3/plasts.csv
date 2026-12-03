@@ -1,0 +1,5 @@
+PlastID,Name,FluidType,InitialPressure,CurrentPressure,Porosity,Permeability,Area,Thickness,OilSaturation,GasSaturation,InitialOilReserves,InitialGasReserves
+P_A,Юра Ю-1,Oil,228,176,0.17,48,980,16.5,0.71,0.08,4200,210
+P_B,Неоком БУ-8,Oil,205,154,0.21,96,1240,13.0,0.64,0.11,5100,340
+P_C,Сеноман ПК-1,Gas,168,121,0.27,180,2100,22.0,0.12,0.78,640,2400
+P_D,Ачимов Ач-3,Oil,312,248,0.14,8.5,760,18.0,0.58,0.16,1900,480

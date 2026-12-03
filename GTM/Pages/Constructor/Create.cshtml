@@ -1,0 +1,44 @@
+@page "/constructor/create"
+@model GTM.Pages.Constructor.CreateModel
+@{
+    ViewData["Title"] = "Новый процесс конструктора";
+    ViewData["Crumbs"] = new (string Text, string? Url)[] { ("Моделирование", "/models"), ("Конструктор модели", "/constructor"), ("Создание", null) };
+}
+
+<a class="close-link" href="/constructor">×</a>
+<div class="form-shell">
+    <h1 class="page-title">Новый процесс актуализации</h1>
+
+    @if (!string.IsNullOrEmpty(Model.Message))
+    {
+        <div class="alert alert-warning">@Model.Message</div>
+    }
+
+    @if (Model.Models.Count == 0)
+    {
+        <div class="alert alert-info">Сначала загрузите модель в <a href="/models/create">каталог</a>.</div>
+    }
+
+    <form method="post">
+        <div class="row g-4">
+            <div class="col-lg-6 d-flex flex-column gap-3">
+                <input asp-for="Name" class="gtm-input" placeholder="Наименование" required />
+                <select asp-for="ModelId" class="gtm-select" required>
+                    <option value="">Модель</option>
+                    @foreach (var item in Model.Models)
+                    {
+                        <option value="@item.Id">@item.Name</option>
+                    }
+                </select>
+                <input asp-for="AsOfDate" type="date" class="gtm-input" required value="@Model.AsOfDate?.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-lg-6">
+                <textarea asp-for="Comment" class="gtm-area h-100" placeholder="Комментарий"></textarea>
+            </div>
+        </div>
+        <div class="form-actions">
+            <a class="btn-ghost" href="/constructor">Отменить</a>
+            <button class="btn-primary-gtm" type="submit" @(Model.Models.Count == 0 ? "disabled" : null)>Далее</button>
+        </div>
+    </form>
+</div>

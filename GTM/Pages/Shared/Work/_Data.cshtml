@@ -1,0 +1,349 @@
+@model GTM.Pages.Constructor.WorkspaceModel
+@using System.Globalization
+@using GTM.Models
+@{
+    var ru = CultureInfo.GetCultureInfo("ru-RU");
+    var wellPalette = new[]
+    {
+        ("#e8f1ff", "#2f80ed"),
+        ("#eaf7f0", "#22a06b"),
+        ("#fff4e8", "#f59e0b"),
+        ("#f3eaff", "#7c3aed"),
+        ("#e8f8fc", "#0ea5e9"),
+        ("#fdecef", "#ef4444"),
+        ("#f2f4f7", "#475569"),
+        ("#eef9f6", "#0f766e")
+    };
+}
+
+<div class="panel mb-3">
+    <strong>Что здесь смотреть</strong>
+    <p class="text-muted small mb-0">
+        Это «сырьё» модели: замеры скважин, параметры пласта, карта сбора, состав объектов и проверка качества.
+        Планирование работ по скважинам — во вкладке <a href="/constructor/@Model.Job.Id/plans">Планы мероприятий</a>.
+    </p>
+</div>
+<div class="pill-tabs">
+    <a class="@(Model.Mode == "table" ? "active" : null)" href="@Model.DataLink("table")">Таблица значений</a>
+    <a class="@(Model.Mode == "plast" ? "active" : null)" href="@Model.DataLink("plast")">Пласт</a>
+    <a class="@(Model.Mode == "map" ? "active" : null)" href="@Model.DataLink("map")">Карта ГСС</a>
+    <a class="@(Model.Mode == "objects" ? "active" : null)" href="@Model.DataLink("objects")">Объекты</a>
+    <a class="@(Model.Mode == "quality" ? "active" : null)" href="@Model.DataLink("quality")">Качество данных</a>
+    <a class="@(Model.Mode == "injection" ? "active" : null)" href="@Model.DataLink("injection")">ППД / обводнённость</a>
+</div>
+<p class="text-muted small">Единицы: Qн @Model.Units.OilRateUnit, Qж @Model.Units.LiquidRateUnit, Qг @Model.Units.GasRateUnit, P @Model.Units.PressureUnit. @Model.PvtStatus</p>
+
+@if (Model.Mode == "map")
+{
+    <div id="map"></div>
+}
+else if (Model.Mode == "quality")
+{
+    <div class="panel d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+            <strong>Контроль качества замеров</strong>
+            <div class="text-muted small">
+                Система ищет пропуски дат, дубликаты и подозрительные выбросы по дебиту нефти.
+                Кнопка ниже помечает такие замеры пометкой «требует проверки», чтобы их было видно при правке.
+                Порог отклонения в ретроспективе: @Model.AnomalyThresholdPercent%.
+            </div>
+        </div>
+        <form method="post" asp-page="/Constructor/Workspace" asp-route-id="@Model.Job.Id" asp-page-handler="ApplyQuality">
+            <button class="btn-primary-gtm" type="submit" title="Пометить найденные проблемные замеры для дальнейшей проверки">Отметить проблемные замеры</button>
+        </form>
+    </div>
+    @if (Model.QualityReport != null)
+    {
+        <div class="kpi-grid">
+            <div class="kpi @KpiTone.QualityIssues(Model.QualityReport.GapCount)"><span>Пропуски</span><strong>@Model.QualityReport.GapCount</strong></div>
+            <div class="kpi @KpiTone.QualityIssues(Model.QualityReport.DuplicateCount)"><span>Дубликаты</span><strong>@Model.QualityReport.DuplicateCount</strong></div>
+            <div class="kpi @KpiTone.QualityIssues(Model.QualityReport.OutlierCount)"><span>Выбросы</span><strong>@Model.QualityReport.OutlierCount</strong></div>
+        </div>
+        <div class="panel p-0">
+            <div class="table-wrap">
+                <table class="table-clean">
+                    <thead><tr><th>Скважина</th><th>Дата</th><th>Тип</th><th>Сообщение</th><th></th></tr></thead>
+                    <tbody>
+                    @foreach (var issue in Model.QualityReport.Issues.Take(100))
+                    {
+                        <tr>
+                            <td>@issue.WellId</td>
+                            <td>@(issue.Date?.ToString("dd.MM.yyyy") ?? "—")</td>
+                            <td>@issue.Kind</td>
+                            <td>@issue.Message</td>
+                            <td>
+                                @if (issue.MeasurementId.HasValue)
+                                {
+                                    <a href="/constructor/@Model.Job.Id/measurements/@issue.MeasurementId">Править</a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+}
+else if (Model.Mode == "injection")
+{
+    @if (Model.Injection != null)
+    {
+        <div class="kpi-grid">
+            <div class="kpi @KpiTone.CountPresence(Model.Injection.InjectionTotal > 0 ? 1 : 0)"><span>Закачка (средн.)</span><strong>@Model.Injection.InjectionTotal.ToString("0.00", ru)</strong></div>
+            <div class="kpi @KpiTone.HigherIsBetter(Model.Injection.LiquidProductionTotal, 1, 10)"><span>Отбор жидкости</span><strong>@Model.Injection.LiquidProductionTotal.ToString("0.00", ru)</strong></div>
+            <div class="kpi @KpiTone.OilRate(Model.Injection.OilProductionTotal)"><span>Отбор нефти</span><strong>@Model.Injection.OilProductionTotal.ToString("0.00", ru)</strong></div>
+            <div class="kpi @KpiTone.WaterCutPercent(Model.Injection.AverageWaterCutPercent)"><span>Ср. обводнённость</span><strong>@Model.Injection.AverageWaterCutPercent.ToString("0.0", ru)%</strong></div>
+            <div class="kpi @KpiTone.VoidageRatio(Model.Injection.VoidageReplacementRatio)"><span>К компенсации</span><strong>@Model.Injection.VoidageReplacementRatio.ToString("0.00", ru)</strong></div>
+        </div>
+        <div class="panel p-0">
+            <div class="table-wrap">
+                <table class="table-clean">
+                    <thead><tr><th>Скважина</th><th>Тип</th><th>Qн</th><th>Qж</th><th>Qв/закачка</th><th>Обв., %</th></tr></thead>
+                    <tbody>
+                    @foreach (var row in Model.Injection.Wells)
+                    {
+                        <tr>
+                            <td>@row.WellName</td>
+                            <td>@row.WellType</td>
+                            <td class="@(KpiTone.OilRate(row.OilRate) == KpiTone.Bad ? "stat-tone-bad" : KpiTone.OilRate(row.OilRate) == KpiTone.Warn ? "stat-tone-warn" : "stat-tone-ok")"><strong>@row.OilRate</strong></td>
+                            <td>@row.LiquidRate</td>
+                            <td>@row.WaterOrInjectionRate</td>
+                            <td class="@(KpiTone.WaterCutPercent(row.WaterCutPercent) == KpiTone.Bad ? "stat-tone-bad" : KpiTone.WaterCutPercent(row.WaterCutPercent) == KpiTone.Warn ? "stat-tone-warn" : "stat-tone-ok")"><strong>@row.WaterCutPercent</strong></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+}
+else if (Model.Mode == "candidates")
+{
+    <div class="alert alert-info">
+        Кандидаты на работы перенесены во вкладку
+        <a href="/constructor/@Model.Job.Id/plans">Планы мероприятий</a>.
+    </div>
+}
+else if (Model.Mode == "plast")
+{
+    <form method="get" class="panel">
+        <input type="hidden" name="mode" value="plast" />
+        <input type="hidden" name="Target" value="@Model.Target" />
+        <div class="row g-3 align-items-end">
+            <div class="col-lg-6">
+                <label class="text-muted" for="dataPlast">Пласт</label>
+                <select id="dataPlast" name="PlastId" class="gtm-select mt-1" onchange="this.form.submit()">
+                    @foreach (var plast in Model.PlastOptions)
+                    {
+                        <option value="@plast.Id" selected="@(plast.Id == Model.PlastId ? "selected" : null)">@plast.Title</option>
+                    }
+                </select>
+            </div>
+        </div>
+    </form>
+
+    @if (Model.SelectedPlast != null)
+    {
+        var plast = Model.SelectedPlast;
+        <div class="kpi-grid">
+            <div class="kpi @KpiTone.Ok"><span>Пласт</span><strong>@plast.Name</strong></div>
+            <div class="kpi @KpiTone.Ok"><span>Флюид</span><strong>@plast.FluidType</strong></div>
+            <div class="kpi @KpiTone.Pressure(plast.CurrentPressure, plast.InitialPressure)"><span>Pпл тек. (@DataProvenance.Title(plast.PressureSource))</span><strong>@plast.CurrentPressure.ToString("0.00", ru) <small class="fs-6 text-muted">атм</small></strong></div>
+            <div class="kpi @KpiTone.RemainingShare(plast.RemainingOilReserves, plast.InitialOilReserves)"><span>Ост. нефть (@DataProvenance.Title(plast.ReservesSource))</span><strong>@plast.RemainingOilReserves.ToString("0.00", ru) <small class="fs-6 text-muted">тыс. т</small></strong></div>
+            <div class="kpi @KpiTone.RemainingShare(plast.RemainingGasReserves, plast.InitialGasReserves)"><span>Ост. газ</span><strong>@plast.RemainingGasReserves.ToString("0.00", ru) <small class="fs-6 text-muted">млн м³</small></strong></div>
+            <div class="kpi @KpiTone.HigherIsBetter(plast.Permeability, 5, 20)"><span>m / k</span><strong>@plast.Porosity.ToString("0.000", ru) / @plast.Permeability.ToString("0.0", ru)</strong></div>
+        </div>
+        <p class="text-muted small">Источники: площадь @DataProvenance.Title(plast.AreaSource), мощность @DataProvenance.Title(plast.ThicknessSource), пористость @DataProvenance.Title(plast.PorositySource), проницаемость @DataProvenance.Title(plast.PermeabilitySource).</p>
+    }
+
+    <div class="panel p-0">
+        <div class="table-wrap">
+            <table class="table-clean">
+                <thead>
+                    <tr>
+                        <th>Дата</th>
+                        <th>Pпл, атм</th>
+                        <th>Ост. нефть, тыс. т</th>
+                        <th>Ост. газ, млн м³</th>
+                        <th>Накопл. нефть</th>
+                        <th>Накопл. газ</th>
+                        <th>КИН, %</th>
+                        <th>КИГ, %</th>
+                        <th>Qн пласта</th>
+                        <th>Qг пласта</th>
+                        <th>Обв., %</th>
+                        <th>m</th>
+                        <th>k, мД</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.PlastMeasurements.Count == 0)
+                    {
+                        <tr><td colspan="13">Нет замеров пласта. Загрузите модель со скважинами и пластами — история будет построена автоматически.</td></tr>
+                    }
+                    else
+                    {
+                        foreach (var item in Model.PlastMeasurements.OrderByDescending(x => x.Date).Take(60))
+                        {
+                            <tr>
+                                <td>@item.Date.ToString("dd.MM.yyyy")</td>
+                                <td>@item.ReservoirPressure.ToString("0.00", ru)</td>
+                                <td>@item.RemainingOil.ToString("0.00", ru)</td>
+                                <td>@item.RemainingGas.ToString("0.00", ru)</td>
+                                <td>@item.CumulativeOil.ToString("0.00", ru)</td>
+                                <td>@item.CumulativeGas.ToString("0.00", ru)</td>
+                                <td>@item.RecoveryFactorOil.ToString("0.00", ru)</td>
+                                <td>@item.RecoveryFactorGas.ToString("0.00", ru)</td>
+                                <td>@item.DailyOilRate.ToString("0.00", ru)</td>
+                                <td>@item.DailyGasRate.ToString("0.00", ru)</td>
+                                <td>@item.WaterCut.ToString("0.00", ru)</td>
+                                <td>@item.Porosity.ToString("0.000", ru)</td>
+                                <td>@item.Permeability.ToString("0.00", ru)</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+else if (Model.Mode == "objects")
+{
+    <div class="panel p-0">
+        <div class="table-wrap">
+            <table class="table-clean">
+                <thead>
+                    <tr><th>Тип</th><th>Наименование</th><th>Фонд</th><th>Кэкс</th><th>X</th><th>Y</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Network)
+                    {
+                        <tr>
+                            <td>@item.WellType</td>
+                            <td>@item.Name</td>
+                            <td>@WellFundStatuses.Title(item.FundStatus)</td>
+                            <td>@item.ExploitationFactor.ToString("0%")</td>
+                            <td>@item.CoordinateX.ToString("0.0000")</td>
+                            <td>@item.CoordinateY.ToString("0.0000")</td>
+                            <td><a href="/constructor/@Model.Job.Id/wells/@item.Id">Фонд</a></td>
+                        </tr>
+                    }
+                    @foreach (var plast in Model.Plasts)
+                    {
+                        <tr>
+                            <td>Пласт</td>
+                            <td>@plast.Name (@plast.Id)</td>
+                            <td>@plast.FluidType</td>
+                            <td colspan="2">нефть @plast.RemainingOilReserves.ToString("0.00", ru) тыс. т · газ @plast.RemainingGasReserves.ToString("0.00", ru) млн м³</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+else
+{
+    <div class="panel mb-3">
+        <div class="d-flex flex-wrap gap-3 align-items-center justify-content-between">
+            <div>
+                <div class="text-muted small">Показатели скважин</div>
+                <strong>По 3 последних замера каждой скважины текущей модели</strong>
+            </div>
+            <div class="well-legend">
+                @for (var i = 0; i < Math.Min(Model.ProductionWells.Count, wellPalette.Length); i++)
+                {
+                    var well = Model.ProductionWells[i];
+                    var color = wellPalette[i % wellPalette.Length];
+                    <span class="well-legend-item" style="--well-bg:@color.Item1; --well-accent:@color.Item2">@well.Id</span>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="panel p-0">
+        <div class="table-wrap">
+            <table class="table-clean well-measure-table">
+                <thead>
+                    <tr>
+                        <th>Скважина</th>
+                        <th>Пласт</th>
+                        <th>Статус</th>
+                        <th>Дата</th>
+                        <th>Q нефти</th>
+                        <th>Q жидкости</th>
+                        <th>Q газа</th>
+                        <th>Q воды</th>
+                        <th>P заб</th>
+                        <th>P уст</th>
+                        <th>T</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{
+                        var wellIndex = 0;
+                        var anyRow = false;
+                    }
+                    @foreach (var well in Model.ProductionWells)
+                    {
+                        var palette = wellPalette[wellIndex % wellPalette.Length];
+                        wellIndex++;
+                        var measures = well.Measurements
+                            .OrderByDescending(item => item.Date)
+                            .Take(3)
+                            .OrderByDescending(item => item.Date)
+                            .ToList();
+                        if (measures.Count == 0)
+                        {
+                            anyRow = true;
+                            <tr class="well-row" style="--well-bg:@palette.Item1; --well-accent:@palette.Item2">
+                                <td><span class="well-chip">@well.Id</span></td>
+                                <td>@(well.PlastId ?? "—")</td>
+                                <td>Нет данных</td>
+                                <td colspan="8" class="text-muted">Замеров нет</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            var rowInGroup = 0;
+                            foreach (var measure in measures)
+                            {
+                                anyRow = true;
+                                rowInGroup++;
+                                <tr class="well-row @(rowInGroup == 1 ? "well-row-start" : null) @(rowInGroup == measures.Count ? "well-row-end" : null)"
+                                    style="--well-bg:@palette.Item1; --well-accent:@palette.Item2">
+                                    <td>
+                                        @if (rowInGroup == 1)
+                                        {
+                                            <span class="well-chip">@well.Id</span>
+                                            <div class="well-subname">@well.Name</div>
+                                        }
+                                    </td>
+                                    <td>@(well.PlastId ?? "—")</td>
+                                    <td>
+                                        <span class="status-pill @(measure.OilRate > 0 ? "on" : "off")">
+                                            @(measure.OilRate > 0 ? "В работе" : "Простой")
+                                        </span>
+                                    </td>
+                                    <td>@measure.Date.ToString("dd.MM.yyyy")</td>
+                                    <td>@measure.OilRate.ToString("0.00", ru)</td>
+                                    <td>@measure.LiquidRate.ToString("0.00", ru)</td>
+                                    <td>@measure.GasRate.ToString("0.00", ru)</td>
+                                    <td>@measure.WaterRate.ToString("0.00", ru)</td>
+                                    <td>@measure.BHP.ToString("0.00", ru)</td>
+                                    <td>@measure.WHP.ToString("0.00", ru)</td>
+                                    <td>@measure.Temperature.ToString("0.0", ru)</td>
+                                </tr>
+                            }
+                        }
+                    }
+                    @if (!anyRow)
+                    {
+                        <tr><td colspan="11" class="text-muted">В этой модели нет добывающих скважин.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

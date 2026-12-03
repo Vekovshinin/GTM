@@ -1,0 +1,392 @@
+FILE C:\7semestr\DIPLOM\МолоковАМ\Техническое задание.docx
+paras 419 tables 1 sections 2
+page 210.1x297.0
+margins LRTB 30.00 14.99 20.00 20.00
+--- STYLES ---
+ 419 Normal
+--- TEXT ---
+[0|Normal|al=CENTER (1)|ind=-|b=True|sz=None|pb=None] Техническое задание
+[16|Normal|al=CENTER (1)|ind=-|b=True|sz=None|pb=None] Цифровая система гибридной связи с нейросетевым кодированием голосовых данных для службы медицины катастроф
+[17|Normal|al=CENTER (1)|ind=-|b=True|sz=None|pb=None] ТЕХНИЧЕСКОЕ ЗАДАНИЕ
+[18|Normal|al=CENTER (1)|ind=-|b=True|sz=None|pb=None] на 24 страницах
+[19|Normal|al=CENTER (1)|ind=-|b=None|sz=None|pb=None] СОДЕРЖАНИЕ
+[20|Normal|al=None|ind=-|b=None|sz=None|pb=None] 1	Общие сведения………………………………………………………… 136
+[21|Normal|al=None|ind=-|b=None|sz=None|pb=None] 1.1 Полное наименование системы и ее условное обозначение	136
+[22|Normal|al=None|ind=-|b=None|sz=None|pb=None] 1.2 Основание для разработки	136
+[23|Normal|al=None|ind=-|b=None|sz=None|pb=None] 1.3 Заказчик и разработчик	136
+[24|Normal|al=None|ind=-|b=None|sz=None|pb=None] 1.4 Область применения системы	137
+[25|Normal|al=None|ind=-|b=None|sz=None|pb=None] 1.5 Участники работ и ответственность сторон	137
+[26|Normal|al=None|ind=-|b=None|sz=None|pb=None] 2	Назначение и цели создания системы	139
+[27|Normal|al=None|ind=-|b=None|sz=None|pb=None] 2.1 Назначение системы	139
+[28|Normal|al=None|ind=-|b=None|sz=None|pb=None] 2.2 Цели создания системы	139
+[29|Normal|al=None|ind=-|b=None|sz=None|pb=None] 2.3 Основные задачи, решаемые системой	140
+[30|Normal|al=None|ind=-|b=None|sz=None|pb=None] 2.4 Ожидаемые результаты внедрения системы	141
+[31|Normal|al=None|ind=-|b=None|sz=None|pb=None] 3	Характеристика объекта автоматизации	143
+[32|Normal|al=None|ind=-|b=None|sz=None|pb=None] 3.1 Общие сведения об объекте автоматизации	143
+[33|Normal|al=None|ind=-|b=None|sz=None|pb=None] 3.2 Особенности деятельности службы медицины катастроф	143
+[34|Normal|al=None|ind=-|b=None|sz=None|pb=None] 3.3 Требования к автоматизации процессов связи	144
+[35|Normal|al=None|ind=-|b=None|sz=None|pb=None] 4	Требования к системе	145
+[36|Normal|al=None|ind=-|b=None|sz=None|pb=None] 4.1 Требования к системе в целом	145
+[37|Normal|al=None|ind=-|b=None|sz=None|pb=None] 4.1.1 Взаимосвязи и совместимость	145
+[38|Normal|al=None|ind=-|b=None|sz=None|pb=None] 4.1.2 Требования к квалификации персонала	146
+[39|Normal|al=None|ind=-|b=None|sz=None|pb=None] 4.1.3 Требования информационной безопасности	147
+[40|Normal|al=None|ind=-|b=None|sz=None|pb=None] 4.1.4 Условия эксплуатации	148
+[41|Normal|al=None|ind=-|b=None|sz=None|pb=None] 4.1.5 Специальные требования	148
+[42|Normal|al=None|ind=-|b=None|sz=None|pb=None] 4.1.6 Функциональные требования	148
+[43|Normal|al=None|ind=-|b=None|sz=None|pb=None] 4.1.7 Нефункциональные требования	150
+[44|Normal|al=None|ind=-|b=None|sz=None|pb=None] 4.1.8 Требования к режимам функционирования системы	151
+[45|Normal|al=None|ind=-|b=None|sz=None|pb=None] 4.1.9 Требования по диагностике и мониторингу системы	152
+[46|Normal|al=None|ind=-|b=None|sz=None|pb=None] 5	Требования к техническим средствам	153
+[47|Normal|al=None|ind=-|b=None|sz=None|pb=None] 6	Требования к программному обеспечению	154
+[48|Normal|al=None|ind=-|b=None|sz=None|pb=None] 7	Требования к документации	155
+[49|Normal|al=None|ind=-|b=None|sz=None|pb=None] 8	Стадии и этапы разработки	156
+[50|Normal|al=None|ind=-|b=None|sz=None|pb=None] 9	Порядок контроля и приемки системы	157
+[51|Normal|al=None|ind=-|b=None|sz=None|pb=None] 10	 Источники разработки	158
+[53|Normal|al=None|ind=1.25|b=True|sz=None|pb=None] Общие сведения
+[54|Normal|al=None|ind=1.25|b=True|sz=None|pb=None] Полное наименование системы и ее условное обозначение
+[55|Normal|al=None|ind=-|b=None|sz=None|pb=None] Полное наименование – «Цифровая система гибридной связи с нейросетевым кодированием голосовых данных для службы медицины катастроф», условное обозначение – «СейфНет».
+[56|Normal|al=None|ind=-|b=None|sz=None|pb=None] В дальнейшем по тексту документа термины «система», «комплекс», «СейфНет» и «гибридная система связи» используются как равнозначные, если контекст не требует уточнения.
+[58|Normal|al=None|ind=1.25|b=True|sz=None|pb=None] Основание для разработки
+[59|Normal|al=None|ind=-|b=None|sz=None|pb=None] Основанием для разработки являются:
+[60|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] необходимость обеспечения устойчивых каналов связи между мобильными бригадами, оперативными штабами и диспетчерскими пунктами службы медицины катастроф при отсутствии или деградации традиционной инфраструктуры связи;
+[61|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] потребность в снижении зависимости от коммерческих операторов связи;
+[62|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] требования к повышению пропускной способности каналов радиосвязи и спутниковой связи за счет современных методов компрессии и кодирования голосовых данных;
+[63|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] необходимость создания единой программно-технической платформы, обеспечивающей передачу голоса, текста, телеметрии и координат в едином стандартизированном контуре.
+[65|Normal|al=None|ind=1.25|b=True|sz=None|pb=None] Заказчик и разработчик
+[66|Normal|al=None|ind=-|b=None|sz=None|pb=None] Заказчик: Компания, разрабатывающая информационную систему управления скорой медицинской помощью «ПК АДИС», общество с ограниченной ответственностью «ВЕГАСТАР».
+[67|Normal|al=None|ind=-|b=None|sz=None|pb=None] Разработчик: студенты группы РИС-22-1б Баяндин Кирилл Семенович и Молоков Андрей Максимович.
+[68|Normal|al=None|ind=-|b=None|sz=None|pb=None] Разработчик осуществляет полный цикл работ по созданию системы, включая анализ требований, проектирование, разработку программного обеспечения, тестирование, документирование и представление результатов.
+[70|Normal|al=None|ind=1.25|b=True|sz=None|pb=None] Область применения системы
+[71|Normal|al=None|ind=-|b=None|sz=None|pb=None] Система «СейфНет» предназначена для применения:
+[72|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] в службе медицины катастроф субъектов РФ;
+[73|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] в подразделениях экстренного реагирования при чрезвычайной ситуации (ЧС);
+[74|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] в мобильных медицинских формированиях, полевых госпиталях, мобильных операционных, санитарном транспорте;
+[75|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] в ситуационных и оперативно-диспетчерских центрах.
+[76|Normal|al=None|ind=-|b=None|sz=None|pb=None] Система может использоваться как в штатных условиях, так и в условиях:
+[77|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] полного отсутствия покрытия сотовой связи;
+[78|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] разрушения инфраструктуры;
+[79|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] нарушенной логистики электропитания;
+[80|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] работы на открытой местности, в лесных массивах, горах, тоннелях, на трассах;
+[81|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] радиоэлектронного воздействия.
+[83|Normal|al=None|ind=1.25|b=True|sz=None|pb=None] Участники работ и ответственность сторон
+[84|Normal|al=None|ind=-|b=None|sz=None|pb=None] Заказчик:
+[85|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] предоставляет входные данные о существующей инфраструктуре;
+[86|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] обеспечивает доступ к средствам связи, которые должны быть интегрированы;
+[87|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] принимает участие в формировании требований;
+[88|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] осуществляет приемку результатов работ.
+[89|Normal|al=None|ind=-|b=None|sz=None|pb=None] Разработчик:
+[90|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] выполняет все работы в соответствии с ГОСТ 34.602–89 и ГОСТ 19-серии;
+[91|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] предоставляет промежуточную и итоговую документацию;
+[92|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] осуществляет разработку ПО, интеграцию оборудования и настройку системы.
+[94|Normal|al=None|ind=1.25|b=True|sz=None|pb=None] Назначение и цели создания системы
+[95|Normal|al=None|ind=1.25|b=True|sz=None|pb=None] Назначение системы
+[96|Normal|al=None|ind=-|b=None|sz=None|pb=None] Цифровая система гибридной связи «СейфНет» предназначена для обеспечения устойчивой, помехозащищенной и автономной коммуникации между подразделениями службы медицины катастроф при любых условиях работы, включая полное отсутствие инфраструктуры связи общего пользования.
+[97|Normal|al=None|ind=-|b=None|sz=None|pb=None] Система выступает в качестве унифицированного средства передачи:
+[98|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] голосовых сообщений, предварительно кодируемых нейросетевым низкобитрейтным кодеком, обеспечивающим возможность работы в каналах с пропускной способностью менее 500 бит/с;
+[99|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] текстовых данных и служебных сообщений;
+[100|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] GPS-координат движения мобильных бригад;
+[101|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] телеметрии транспортных средств и медицинского оборудования;
+[102|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] данных экстренного оповещения и сигналов SOS.
+[103|Normal|al=None|ind=-|b=None|sz=None|pb=None] Система предназначена для использования:
+[104|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] мобильными бригадами и выездными группами;
+[105|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] санитарным транспортом (автомобили, вертолеты);
+[106|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] ситуационными и диспетчерскими центрами субъектов РФ;
+[107|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] полевыми медицинскими формированиями и временными госпиталями;
+[108|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] оперативными штабами при ликвидации крупномасштабных ЧС.
+[109|Normal|al=None|ind=-|b=None|sz=None|pb=None] Особенность системы – автоматический выбор и переключение каналов связи с учетом текущей пропускной способности, качества сигнала и уровня помех.
+[111|Normal|al=None|ind=1.25|b=True|sz=None|pb=None] Цели создания системы
+[112|Normal|al=None|ind=-|b=None|sz=None|pb=None] Основная цель:
+[113|Normal|al=None|ind=-|b=None|sz=None|pb=None] Создание единого гибридного коммуникационного комплекса, позволяющего обеспечить оперативную связь между всеми уровнями управления медицинской службы в условиях нарушенной, отсутствующей или нестабильной инфраструктуры связи.
+[114|Normal|al=None|ind=-|b=None|sz=None|pb=None] Дополнительные цели:
+[115|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] повышение устойчивости связи – система обеспечивает передачу данных в любых условиях, включая разрушенную инфраструктуру, отсутствие электроснабжения и влияние сильных помех;
+[116|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] создание резервного канала – система выступает технологическим резервом для систем диспетчеризации и единого медицинского информационного пространства региона;
+[117|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] обеспечение целостности и конфиденциальности данных – система соответствует требованиям информационной безопасности компании, включая шифрование, цифровую подпись и защиту от подмены;
+[118|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] снижение зависимости от коммерческих операторов связи – система минимизирует риски, связанные с отключениями сотовой сети, перегрузками и авариями;
+[119|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] ускорение информационного обмена – система сокращает время передачи данных между бригадами и диспетчером, включая передачу координат, голосовых сообщений и служебных указаний;
+[120|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] создание инфраструктуры для дальнейшего расширения – система имеет возможность добавления нового оборудования, каналов и алгоритмов без кардинального изменения системы;
+[121|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] поддержка работы в условиях ЧС – система готова к применению в первые минуты после возникновения чрезвычайной ситуации, включая возможные сценарии полного отсутствия сотовой сети.
+[123|Normal|al=None|ind=1.25|b=True|sz=None|pb=None] Основные задачи, решаемые системой
+[124|Normal|al=None|ind=-|b=None|sz=None|pb=None] Для достижения целей система решает следующие ключевые задачи.
+[125|Normal|al=None|ind=-|b=None|sz=None|pb=None] Задачи в области связи:
+[126|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] обеспечение передачи голоса через каналы сверхнизкой пропускной способности (100–500 бит/с);
+[127|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] передача текстовых сообщений и координат в условиях отсутствия постоянного канала;
+[128|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] автоматическое переключение между радиоканалом и спутниковым каналом.
+[129|Normal|al=None|ind=-|b=None|sz=None|pb=None] Задачи в области диспетчеризации:
+[130|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] предоставление диспетчеру информации о текущем местоположении и статусе каждой бригады;
+[131|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] ведение журнала сообщений;
+[132|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] управление потоками данных между мобильными, стационарными и спутниковыми компонентами системы.
+[133|Normal|al=None|ind=-|b=None|sz=None|pb=None] Задачи в области безопасности:
+[134|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] защита данных на всех уровнях;
+[135|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] исключение возможности подмены, искажения и несанкционированного доступа к данным;
+[136|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] контроль ролей пользователей.
+[137|Normal|al=None|ind=-|b=None|sz=None|pb=None] Задачи по обеспечению надежности:
+[138|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] поддержка работы в условиях низкого питания, резких перепадов температур и электромагнитных помех;
+[139|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] интеграция с резервными источниками питания.
+[141|Normal|al=None|ind=1.25|b=True|sz=None|pb=None] Ожидаемые результаты внедрения системы
+[142|Normal|al=None|ind=-|b=None|sz=None|pb=None] После внедрения «СейфНет» ожидается достижение следующих результатов:
+[143|Normal|al=None|ind=-|b=None|sz=None|pb=None] Повышение устойчивости связи между подразделениями – бесшовная связь в условиях отсутствия мобильной сети и возможность передачи критически важной информации в первые минуты после ЧС.
+[144|Normal|al=None|ind=-|b=None|sz=None|pb=None] Сокращение времени реагирования – ускорение обмена данными между бригадами и диспетчером.
+[145|Normal|al=None|ind=-|b=None|sz=None|pb=None] Повышение безопасности работы персонала – надежная передача команд, маршрутов, предупреждений, возможность отправки сигналов SOS.
+[146|Normal|al=None|ind=-|b=None|sz=None|pb=None] Создание интегрированного информационного пространства – интеграция с медицинскими системами и формирование единой базы радиопереговоров.
+[147|Normal|al=None|ind=-|b=None|sz=None|pb=None] Технологическая независимость – использование отечественных решений.
+[149|Normal|al=None|ind=1.25|b=True|sz=None|pb=None] Характеристика объекта автоматизации
+[150|Normal|al=None|ind=1.25|b=True|sz=None|pb=None] Общие сведения об объекте автоматизации
+[151|Normal|al=None|ind=-|b=None|sz=None|pb=None] Объектом автоматизации является система оперативной связи и обмена данными между мобильными медицинскими бригадами службы медицины катастроф и диспетчером (оперативным штабом). Система предназначена для передачи текстовых сообщений, координат местоположения, служебных данных и критически важной информации в условиях ограниченной инфраструктуры и отсутствия устойчивой сотовой связи.
+[152|Normal|al=None|ind=-|b=None|sz=None|pb=None] Связь осуществляется с использованием каналов спутниковой системы «Гонец» и дополнительного радиоканала. Автоматизируемые процессы включают:
+[153|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] отправку и прием служебных сообщений;
+[154|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] передачу координат GPS от автомобиля к оператору;
+[155|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] мониторинг статуса мобильных бригад;
+[156|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] регистрацию и хранение переданных данных;
+[157|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] маршрутизацию сообщений;
+[158|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] интеграцию с внутренними системами диспетчеризации.
+[159|Normal|al=None|ind=-|b=None|sz=None|pb=None] Автомобильный комплект включает терминал «Гонец-Д1М», радиомодем, управляющий микрокомпьютер («Raspberry Pi»), антенна GPS/ГЛОНАСС. Операторский центр включает серверную инфраструктуру, рабочие места диспетчеров и средства приема радиосообщений.
+[161|Normal|al=None|ind=1.25|b=True|sz=None|pb=None] Особенности деятельности службы медицины катастроф
+[162|Normal|al=None|ind=-|b=None|sz=None|pb=None] Деятельность службы медицины катастроф имеет ряд специфических особенностей, определяющих требования к системе связи:
+[163|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] работа в условиях ЧС и разрушенной инфраструктуры, отсутствии сотовых сетей, интернета и электроснабжения;
+[164|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] работа в движении, обусловленная мобильностью автомобильных бригад;
+[165|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] надежность и непрерывность обмена данными;
+[166|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] оптимизация объема сообщений и сжатие структур данных;
+[167|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] все данные должны быть однозначно связаны с местоположением и временем. Необходимо фиксировать координаты и событие передачи;
+[168|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] работа в условиях помех и низкого качества радиоканала;
+[169|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] защита передаваемой информации, которая может быть критической, конфиденциальной и затрагивать вопросы безопасности.
+[171|Normal|al=None|ind=1.25|b=True|sz=None|pb=None] Требования к автоматизации процессов связи
+[172|Normal|al=None|ind=-|b=None|sz=None|pb=None] Автоматизация должна обеспечить:
+[173|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] автоматическую передачу, маршрутизацию и доставку сообщений между компонентами системы без участия оператора, при этом отправка и чтение сообщений пользователями инициируются вручную;
+[174|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] буферизацию всех данных;
+[175|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] валидацию данных;
+[176|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] шифрование и защиту данных согласно требованиям компании;
+[177|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] логирование всех операций;
+[178|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] автоматическое определение местоположения;
+[179|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] централизованное хранение данных в БД;
+[180|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] интеграцию с диспетчерской системой;
+[181|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] надежность и отказоустойчивость.
+[182|Normal|al=None|ind=1.25|b=True|sz=None|pb=None] Требования к системе
+[183|Normal|al=None|ind=1.25|b=True|sz=None|pb=None] Требования к системе в целом
+[184|Normal|al=None|ind=-|b=None|sz=None|pb=None] Система предназначена для обеспечения двустороннего обмена служебными сообщениями, координатами и оперативной информацией между мобильными медицинскими бригадами и диспетчерским центром в условиях отсутствия или деградации наземной связи. Система должна функционировать устойчиво, круглосуточно, автоматически и обеспечивать гарантированную доставку данных по одному или нескольким каналам связи.
+[185|Normal|al=None|ind=-|b=None|sz=None|pb=None] Система должна состоять из следующих функциональных элементов:
+[186|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] автомобильный комплект;
+[187|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] сервер диспетчерского центра;
+[188|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] клиентские приложения диспетчеров;
+[189|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] интеграционные компоненты с диспетчерскими системами.
+[190|Normal|al=None|ind=-|b=None|sz=None|pb=None] Система должна обеспечивать:
+[191|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] прием и передачу данных по нескольким каналам связи;
+[192|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] резервирование обмена при отказе одного из каналов;
+[193|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] контроль целостности и подлинности данных;
+[194|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] централизованное хранение всей служебной информации;
+[195|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] автоматизацию всех процессов передачи без участия оператора;
+[196|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] непрерывный мониторинг работоспособности каналов связи.
+[198|Normal|al=None|ind=1.25|b=True|sz=None|pb=None] Взаимосвязи и совместимость
+[199|Normal|al=None|ind=-|b=None|sz=None|pb=None] Система должна быть совместима со следующими техническими средствами:
+[200|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] спутниковая система «Гонец»;
+[201|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] радиомодемы узкополосной связи;
+[202|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] радиопротокол ARDOP;
+[203|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] GPS/ГЛОНАСС-приемники;
+[204|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] серверные решения на базе Astra Linux 1.8;
+[205|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] PostgreSQL 15;
+[206|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] RabbitMQ 3.12;
+[207|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] .NET 8;
+[208|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] React + Vite;
+[209|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] LPCNet.
+[210|Normal|al=None|ind=-|b=None|sz=None|pb=None] Система должна поддерживать стандартные интерфейсы:
+[211|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] TCP/IP для внутреннего взаимодействия;
+[212|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] FTP для получения сообщений «Гонец»;
+[213|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] AMQP 0.9.1 (RabbitMQ) для обмена между компонентами;
+[214|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] WebSocket для отправки данных диспетчеру.
+[216|Normal|al=None|ind=1.25|b=True|sz=None|pb=None] Требования к квалификации персонала
+[217|Normal|al=None|ind=-|b=None|sz=None|pb=None] Эксплуатация системы должна быть возможна персоналом, не имеющим специальной подготовки в области программирования и администрирования сложных информационных систем. Пользователи системы подразделяются на следующие категории:
+[218|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] члены выездных медицинских бригад (клиенты системы);
+[219|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] диспетчеры (операторы ситуационного/диспетчерского центра);
+[220|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] администраторы системы (ИТ-специалисты/специалисты связи).
+[221|Normal|al=None|ind=-|b=None|sz=None|pb=None] Члены выездных медицинских бригад должны обладать базовыми навыками работы с персональным компьютером (ПК), мобильными устройствами и навигационным оборудованием. От них требуется умение:
+[222|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] пользоваться клиентским приложением на уровне мессенджера (отправка и прием сообщений, подтверждение получения, работа с простыми формами);
+[223|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] ориентироваться в интерфейсе карты (просмотр собственного маршрута, контроль полученных координат и команд);
+[224|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] выполнять базовые операции с устройством автомобильного комплекта (включение/выключение, контроль индикации, при   необходимости – перезапуск по инструкции).
+[225|Normal|al=None|ind=-|b=None|sz=None|pb=None] Диспетчер должен иметь уверенные навыки работы с персональным компьютером и web-приложениями. От диспетчера требуется умение:
+[226|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] пользоваться веб-интерфейсом системы на уровне обычного интернет-приложения;
+[227|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] работать с картой и списком сообщений (фильтрация, поиск, просмотр истории взаимодействий с бригадой);
+[228|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] контролировать статус подключенных бригад и каналов связи по показателям, отображаемым в интерфейсе;
+[229|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] просматривать основные журналы событий и при необходимости передавать информацию администратору.
+[230|Normal|al=None|ind=-|b=None|sz=None|pb=None] Администратор системы должен обладать квалификацией специалиста по информационным технологиям и знать:
+[231|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] основы администрирования операционных систем семейства Linux;
+[232|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] принципы работы Docker / Docker Compose и базовые операции по управлению контейнерами;
+[233|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] основы администрирования PostgreSQL и RabbitMQ на уровне типовых операций (создание пользователей, резервное копирование, мониторинг);
+[234|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] основы сетевых протоколов и принципов построения защищенных сетей (TCP/IP, VPN, TLS).
+[235|Normal|al=None|ind=-|b=None|sz=None|pb=None] Специальных навыков разработки программного обеспечения персонал иметь не обязан. Все операции должны выполняться в рамках регламентов эксплуатации и предоставленных графических интерфейсов.
+[237|Normal|al=None|ind=1.25|b=True|sz=None|pb=None] Требования информационной безопасности
+[238|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] шифрование каналов связи между компонентами системы (TLS 1.2);
+[239|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] хранение данных в PostgreSQL с ограничением прав пользователей;
+[240|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] аудит всех действий (логирование);
+[241|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] контроль целостности сообщений (Хэш/CRC, цифровая подпись при необходимости);
+[242|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] разделение ролей;
+[243|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] защита от несанкционированного доступа: авторизация, шифрование, токены доступа.
+[245|Normal|al=None|ind=1.25|b=True|sz=None|pb=None] Условия эксплуатации
+[246|Normal|al=None|ind=-|b=None|sz=None|pb=None] Система должна функционировать в следующих условиях.
+[247|Normal|al=None|ind=-|b=None|sz=None|pb=None] Автомобильный комплект:
+[248|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] температура: от –40 до +60 °C;
+[249|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] вибрации: соответствие ГОСТ Р 52931-2008;
+[250|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] электропитание: 12/24 В транспортного средства;
+[251|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] возможные перебои питания.
+[252|Normal|al=None|ind=-|b=None|sz=None|pb=None] Серверный комплекс:
+[253|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] стационарное размещение, температура 10–35 °C;
+[254|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] круглосуточная работа 24/7;
+[255|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] резервное питание (ИБП);
+[256|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] подключение к локальной сети или защищенному каналу.
+[258|Normal|al=None|ind=1.25|b=True|sz=None|pb=None] Специальные требования
+[259|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] система должна функционировать автономно и передавать данные при появлении связи;
+[260|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] система должна работать по трем независимым каналам связи – интернет, спутниковый и радио. Переключение каналов автоматическое;
+[261|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] автоматическое прикрепление GPS-координат к сообщению.
+[263|Normal|al=None|ind=1.25|b=True|sz=None|pb=None] Функциональные требования
+[264|Normal|al=None|ind=-|b=None|sz=None|pb=None] Система должна обеспечивать следующие функции.
+[265|Normal|al=None|ind=-|b=None|sz=None|pb=None] Функции автомобильного комплекса:
+[266|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] сбор и буферизация данных;
+[267|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] получение GPS-координат;
+[268|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] формирование структурированных сообщений;
+[269|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] автоматическую проверку доступности каналов;
+[270|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] автоматический выбор канала отправки сообщения;
+[271|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] получение сообщений из всех каналов;
+[272|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] передача сообщений через систему «Гонец», радиоканал и интернет;
+[273|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] прием сообщений от сервера по доступным каналам связи;
+[274|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] отправка уведомлений бригаде по WebSocket;
+[275|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] логирование.
+[276|Normal|al=None|ind=-|b=None|sz=None|pb=None] Функции серверного комплекса:
+[277|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] сбор и буферизация данных;
+[278|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] формирование структурированных сообщений;
+[279|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] автоматическую проверку доступности каналов;
+[280|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] автоматический выбор канала отправки сообщения;
+[281|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] получение сообщений из всех каналов;
+[282|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] передача сообщений через систему «Гонец», радиоканал и интернет;
+[283|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] прием сообщений от автомобильного комплекса по доступным каналам связи;
+[284|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] отправка уведомлений диспетчеру по WebSocket;
+[285|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] логирование.
+[286|Normal|al=None|ind=-|b=None|sz=None|pb=None] Функциональные требования к пользовательскому интерфейсу диспетчера:
+[287|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] аутентификация пользователей при помощи учетных данных;
+[288|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] отправка и просмотр текстовых сообщений;
+[289|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] отправка и воспроизведение голосовых сообщений;
+[290|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] просмотр местоположения бригад;
+[291|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] просмотр технических логов.
+[292|Normal|al=None|ind=-|b=None|sz=None|pb=None] Функциональные требования к пользовательскому интерфейсу бригады:
+[293|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] аутентификация пользователей при помощи учетных данных;
+[294|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] отправка и просмотр текстовых сообщений;
+[295|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] отправка и воспроизведение голосовых сообщений;
+[297|Normal|al=None|ind=1.25|b=True|sz=None|pb=None] Нефункциональные требования
+[298|Normal|al=None|ind=-|b=None|sz=None|pb=None] Требования производительности:
+[299|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] обработка входящих сообщений — не более 1 секунды;
+[300|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] поддержка до 100 одновременных сообщений в очереди;
+[301|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] высокая скорость отображения данных в интерфейсе (<300 мс).
+[302|Normal|al=None|ind=-|b=None|sz=None|pb=None] Требования надежности:
+[303|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] сохранение всех сообщений при отключении питания;
+[304|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] авто-переподключение при обрыве соединения;
+[305|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] высокая отказоустойчивость серверов;
+[306|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] время восстановления работы серверного комплекса после сбоя не должно превышать 10 минут при наличии резервного оборудования.
+[307|Normal|al=None|ind=-|b=None|sz=None|pb=None] Требования масштабируемости:
+[308|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] возможность увеличения числа автомобилей без изменений в архитектуре;
+[309|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] поддержка горизонтального масштабирования RabbitMQ и веб-сервера.
+[310|Normal|al=None|ind=-|b=None|sz=None|pb=None] Требования удобства использования:
+[311|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] интуитивно понятный веб-интерфейс;
+[312|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] доступ через стандартный браузер.
+[313|Normal|al=None|ind=-|b=None|sz=None|pb=None] Требования логирования:
+[314|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] срок хранения служебных сообщений и координат в БД – не менее 1 года;
+[315|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] раздельные журналы: системный, сетевой, протокольный, операторский.
+[318|Normal|al=None|ind=1.25|b=True|sz=None|pb=None] Требования к режимам функционирования системы
+[319|Normal|al=None|ind=-|b=None|sz=None|pb=None] Система должна поддерживать следующие режимы функционирования:
+[320|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] Нормальный режим – все функциональные элементы (автомобильные комплекты, сервер диспетчерского центра, каналы связи) работают в штатном режиме. Обеспечивается двусторонний обмен сообщениями, координатами и служебными данными в пределах регламентированных задержек.
+[321|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] Режим деградированной связи – при ухудшении параметров одного из каналов (снижение пропускной способности, рост ошибок, временная недоступность) система должна автоматически:
+[322|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] перераспределять трафик между доступными каналами;
+[323|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] уменьшать объем передаваемых данных (переход к передаче только критически важной телеметрии и коротких служебных сообщений);
+[324|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] обеспечивать буферизацию данных до восстановления нормальных параметров канала.
+[325|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] Автономный режим автомобильного комплекса – при отсутствии связи по всем каналам автомобильный комплект продолжает:
+[326|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] измерять и записывать координаты;
+[327|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] формировать и буферизовать служебные сообщения;
+[328|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] вести локальный журнал событий.
+После восстановления связи данные передаются на сервер автоматически.
+[329|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] Аварийный режим – при критических сбоях серверного комплекса (отказ СУБД, брокера сообщений, ключевых сервисов) система должна:
+[330|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] зафиксировать факт аварии в журналах;
+[331|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] при возможности перейти в режим ограниченного функционала (только прием и запись данных без отображения в интерфейсе);
+[332|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] обеспечить сохранность уже накопленных данных.
+[333|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] Режим технического обслуживания – предусматривает возможность планового вывода отдельных компонентов из эксплуатации (обновление ПО, замена оборудования) с:
+[334|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] предварительным уведомлением пользователей;
+[335|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] минимизацией потерь данных за счет буферизации на границах выводимых из работы компонентов.
+[337|Normal|al=None|ind=1.25|b=True|sz=None|pb=None] Требования по диагностике и мониторингу системы
+[338|Normal|al=None|ind=-|b=None|sz=None|pb=None] Система должна обеспечивать средства диагностики и мониторинга состояния основных компонентов:
+[339|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] контроль доступности и времени отклика серверных сервисов (Web API, RabbitMQ, PostgreSQL);
+[340|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] контроль состояния каналов связи («Гонец», радиоканал), включая базовые показатели качества (наличие/отсутствие канала, количество ошибок/повторов, статистика задержек);
+[341|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] контроль состояния автомобильных комплектов (последнее время связи, уровень сигнала, наличие координат).
+[342|Normal|al=None|ind=-|b=None|sz=None|pb=None] Должна быть реализована система журналирования, включающая как минимум следующие журналы:
+[343|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] системный журнал – запуск и остановка сервисов, ошибки и исключения;
+[344|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] сетевой журнал – основные события сетевого взаимодействия и обмена с внешними системами;
+[345|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] протокольный журнал – сведения о приеме и передаче сообщений по каждому каналу связи;
+[346|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] операторский журнал – действия пользователей (вход в систему, отправка команд, изменение ключевых настроек).
+[347|Normal|al=None|ind=-|b=None|sz=None|pb=None] Система должна поддерживать:
+[348|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] хранение журналов в течение не менее 90 суток;
+[349|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] возможность фильтрации и поиска по журналам (по типу события, дате, идентификатору автомобильного комплекта, пользователю);
+[350|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] формирование служебных отчетов для администратора (сводка по сбоям каналов, недоставленным и повторно доставленным сообщениям и т.п.).
+[351|Normal|al=None|ind=1.25|b=True|sz=None|pb=None] Требования к техническим средствам
+[352|Normal|al=None|ind=-|b=None|sz=None|pb=None] Автомобильный комплект:
+[353|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] микрокомпьютер Raspberry Pi 4 (4 ГБ RAM);
+[354|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] радиомодем с поддержкой узкополосного диапазона;
+[355|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] абонентский терминал «Гонец» мобильный необслуживаемый «АТ-МН-2.1»;
+[356|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] GPS/ГЛОНАСС приемник;
+[357|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] питание 12/24 В;
+[358|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] антенны спутниковой (комплектная антенна системы «Гонец») и радиосвязи (штыревая, длиной 1,8 м).
+[359|Normal|al=None|ind=-|b=None|sz=None|pb=None] Серверный комплекс:
+[360|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] сервер с 4 CPU, 16 ГБ RAM, 256 ГБ SSD;
+[361|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] ОС Astra Linux 1.8;
+[362|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] Docker v29, Docker Compose v5;
+[363|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] PostgreSQL 15, RabbitMQ 3.12.
+[365|Normal|al=None|ind=1.25|b=True|sz=None|pb=None] Требования к программному обеспечению
+[366|Normal|al=None|ind=-|b=None|sz=None|pb=None] Серверная часть: .NET 8 Web API;
+[367|Normal|al=None|ind=-|b=None|sz=None|pb=None] Брокер сообщений: RabbitMQ;
+[368|Normal|al=None|ind=-|b=None|sz=None|pb=None] Клиентский веб-интерфейс: React + Vite;
+[369|Normal|al=None|ind=-|b=None|sz=None|pb=None] База данных: PostgreSQL;
+[370|Normal|al=None|ind=-|b=None|sz=None|pb=None] Поддержка Docker для развертывания;
+[371|Normal|al=None|ind=-|b=None|sz=None|pb=None] Средства логирования: Serilog;
+[372|Normal|al=None|ind=-|b=None|sz=None|pb=None] Кодирование голосовых сообщений:
+[373|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] использование нейросетевого кодека LPCNet, с битрейтом не более 2–3 кбит/с;
+[374|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] обеспечение приемлемой разборчивости речи при работе в каналах с эффективной пропускной способностью 100–500 бит/с (с учетом протокольных накладных расходов);
+[375|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] поддержание кодирования голосовых сообщений длительностью до 40 секунд в объеме не более 4 КБ полезных данных.
+[376|Normal|al=None|ind=-|b=None|sz=None|pb=None] Поддержка радиосвязи с валидацией данных:
+[377|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] формирование и передача сообщений в формате пользовательского протокола поверх ARDOP;
+[378|Normal|al=None|ind=-|b=None|sz=None|pb=None] Интеграция с FTP сервером системы «Гонец».
+[380|Normal|al=None|ind=1.25|b=True|sz=None|pb=None] Требования к документации
+[381|Normal|al=None|ind=-|b=None|sz=None|pb=None] Должны быть разработаны следующие документы:
+[382|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] руководство пользователя;
+[383|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] руководство администратора;
+[384|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] описание протокола обмена сообщениями;
+[385|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] инструкция по установке и развертыванию системы;
+[386|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] диаграммы архитектуры и взаимодействий.
+[388|Normal|al=None|ind=1.25|b=True|sz=None|pb=None] Стадии и этапы разработки
+[389|Normal|al=None|ind=-|b=None|sz=None|pb=None] Разработка должна осуществляться по календарному плану, представленому в таблице A.1.
+[391|Normal|al=None|ind=-|b=None|sz=None|pb=None] Таблица A.1 – План создания автоматизированной системы
+[395|Normal|al=None|ind=1.25|b=True|sz=None|pb=None] Порядок контроля и приемки системы
+[396|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] Функциональные испытания – проверка каждого модуля по перечню функций.
+[397|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] Интеграционные испытания – проверка взаимодействия всех компонентов системы.
+[398|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] Нагрузочные испытания – проверка устойчивости при передаче большого числа сообщений.
+[399|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] Испытания информационной безопасности – проверка выполнения требований компании.
+[400|Normal|al=None|ind=1.25|b=None|sz=None|pb=None] Приемочные испытания – оформление акта, подтверждающего соответствие ТЗ.
+[402|Normal|al=None|ind=1.25|b=True|sz=None|pb=None] Источники разработки
+[403|Normal|al=None|ind=-|b=None|sz=None|pb=None] -  ГОСТ 34.003-90 (ГОСТ Р 59853-2021) Термины и определения.
+[404|Normal|al=None|ind=-|b=None|sz=None|pb=None] - ГОСТ 34.201-2020 Виды, комплектность и обозначения документов при создании АС.
+[405|Normal|al=None|ind=-|b=None|sz=None|pb=None] -  ГОСТ 34.601-90 (ГОСТ Р 59793-2021) Стадии создания.
+[406|Normal|al=None|ind=-|b=None|sz=None|pb=None] - ГОСТ 34.602-2020 Техническое задание на создание автоматизированной системы.
+[407|Normal|al=None|ind=-|b=None|sz=None|pb=None] - ГОСТ 34.603-92 (ГОСТ Р 59792-2021) Виды испытаний автоматизированных систем.
+[408|Normal|al=None|ind=-|b=None|sz=None|pb=None] - РД 50-34.698-90 (ГОСТ Р 59795-2021) Автоматизированные системы. Требования к содержанию документов.
+[409|Normal|al=None|ind=-|b=None|sz=None|pb=None] - Р 50-34.126-92 Правила проведения работ при создании автоматизированных систем.
+[410|Normal|al=None|ind=-|b=None|sz=None|pb=None] - ГОСТ Р ИСО/МЭК 15271-2002 Процессы жизненного цикла программных средств.
+[411|Normal|al=None|ind=-|b=None|sz=None|pb=None] - ГОСТ Р ИСО/МЭК 15910-2002 Процесс создания документации пользователя программного средства.
+[412|Normal|al=None|ind=-|b=None|sz=None|pb=None] - ГОСТ 14254-2015 Степени защиты, обеспечиваемые оболочками (IP).
+[413|Normal|al=None|ind=-|b=None|sz=None|pb=None] - Руководящий документ. Концепция защиты средств вычислительной техники и автоматизированных систем от несанкционированного доступа к информации.
+[414|Normal|al=None|ind=-|b=None|sz=None|pb=None] - Руководящий документ. Автоматизированные системы. Защита от несанкционированного доступа к информации. Классификация автоматизированных систем и требования по защите информации.
+[415|Normal|al=None|ind=-|b=None|sz=None|pb=None] - Руководящий документ. Средства вычислительной техники. Защита от несанкционированного доступа к информации. Показатели защищенности от несанкционированного доступа к информации.
+[416|Normal|al=None|ind=-|b=None|sz=None|pb=None] - Техническая документация спутниковой системы «Гонец».
+[417|Normal|al=None|ind=-|b=None|sz=None|pb=None] - Документация RabbitMQ, PostgreSQL, .NET, React.
+[418|Normal|al=None|ind=-|b=None|sz=None|pb=None] - Внутренние методические материалы службы медицины катастроф.
+--- TABLES ---
+T0 8x3
+  r0: Этап | Начало | Окончание
+  r1: 1.Исследование предметной области | 10.09.2025 | 02.12.2025
+  r2: 2.Эскизный проект | 03.12.2025 | 08.12.2025
+  r3: 3.Технический проект | 09.12.2025 | 11.12.2025
+  r4: 4.Разработка ПО | 12.12.2025 | 18.01.2026
+  r5: 5.Тестирование и отладка | 19.01.2026 | 27.02.2026
+  r6: 6.Оформление документации | 28.02.2026 | 30.04.2026
+  r7: 7.Приемочные испытания | 01.05.2026 | 17.05.2026

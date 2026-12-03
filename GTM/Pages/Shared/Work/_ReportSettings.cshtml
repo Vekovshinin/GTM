@@ -1,0 +1,93 @@
+@model GTM.Pages.Constructor.WorkspaceModel
+@using GTM.Models
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <div>
+        <h2 class="h5 fw-bold mb-1">Настройки отчёта</h2>
+        <p class="text-muted small mb-0">Укажите объект, период и какие разделы включить. После «Создать» отчёт попадёт в список.</p>
+    </div>
+    <a class="btn-ghost" href="/constructor/@Model.Job.Id/report">К списку</a>
+</div>
+
+<form method="post" asp-page="/Constructor/Workspace" asp-route-id="@Model.Job.Id" asp-route-step="report" asp-page-handler="CreateReport" class="panel">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+    <div class="row g-3">
+        <div class="col-lg-6">
+            <label class="text-muted" asp-for="ReportInput.Name">Название</label>
+            <input class="gtm-input mt-1" asp-for="ReportInput.Name" />
+            <span class="text-danger small" asp-validation-for="ReportInput.Name"></span>
+        </div>
+        <div class="col-lg-6">
+            <label class="text-muted">Объект отчёта</label>
+            <select class="gtm-select mt-1" asp-for="ReportInput.Scope" id="reportScope">
+                <option value="@ReportScopes.Well">Одна скважина</option>
+                <option value="@ReportScopes.Plast">Один пласт</option>
+                <option value="@ReportScopes.All">Все скважины</option>
+            </select>
+        </div>
+        <div class="col-lg-6" id="reportWellBox">
+            <label class="text-muted">Скважина</label>
+            <select class="gtm-select mt-1" asp-for="ReportInput.WellId">
+                <option value="">—</option>
+                @foreach (var well in Model.ReportWellChoices)
+                {
+                    <option value="@well.Id">@(string.IsNullOrWhiteSpace(well.Name) ? well.Id : well.Name)</option>
+                }
+            </select>
+            <span class="text-danger small" asp-validation-for="ReportInput.WellId"></span>
+        </div>
+        <div class="col-lg-6" id="reportPlastBox">
+            <label class="text-muted">Пласт</label>
+            <select class="gtm-select mt-1" asp-for="ReportInput.PlastId">
+                <option value="">—</option>
+                @foreach (var plast in Model.Plasts)
+                {
+                    <option value="@plast.Id">@(string.IsNullOrWhiteSpace(plast.Name) ? plast.Id : plast.Name)</option>
+                }
+            </select>
+            <span class="text-danger small" asp-validation-for="ReportInput.PlastId"></span>
+        </div>
+        <div class="col-md-4">
+            <label class="text-muted">Период с</label>
+            <input class="gtm-input mt-1" type="date" asp-for="ReportInput.PeriodFrom" />
+        </div>
+        <div class="col-md-4">
+            <label class="text-muted">Период по</label>
+            <input class="gtm-input mt-1" type="date" asp-for="ReportInput.PeriodTo" />
+            <span class="text-danger small" asp-validation-for="ReportInput.PeriodTo"></span>
+        </div>
+        <div class="col-md-4">
+            <label class="text-muted">Горизонт прогноза, сут</label>
+            <input class="gtm-input mt-1" type="number" min="1" max="365" asp-for="ReportInput.HorizonDays" />
+        </div>
+        <div class="col-md-4">
+            <label class="text-muted">Сколько скважин в рейтинге</label>
+            <input class="gtm-input mt-1" type="number" min="3" max="30" asp-for="ReportInput.TopCount" />
+        </div>
+    </div>
+    <div class="row g-2 mt-3">
+        <div class="col-md-6"><label class="d-flex gap-2"><input type="checkbox" name="ReportInput.IncludeForecast" value="true" checked="@(Model.ReportInput.IncludeForecast ? "checked" : null)" /> <span>Прогноз добычи на горизонт</span></label></div>
+        <div class="col-md-6"><label class="d-flex gap-2"><input type="checkbox" name="ReportInput.IncludePlans" value="true" checked="@(Model.ReportInput.IncludePlans ? "checked" : null)" /> <span>Планы мероприятий</span></label></div>
+        <div class="col-md-6"><label class="d-flex gap-2"><input type="checkbox" name="ReportInput.IncludeQuality" value="true" checked="@(Model.ReportInput.IncludeQuality ? "checked" : null)" /> <span>Качество замеров</span></label></div>
+        <div class="col-md-6"><label class="d-flex gap-2"><input type="checkbox" name="ReportInput.IncludeEconomics" value="true" checked="@(Model.ReportInput.IncludeEconomics ? "checked" : null)" /> <span>Затраты и окупаемость работ</span></label></div>
+    </div>
+    <div class="d-flex gap-2 mt-4">
+        <button class="btn-primary-gtm" type="submit">Создать</button>
+        <a class="btn-ghost" href="/constructor/@Model.Job.Id/report">Отмена</a>
+    </div>
+</form>
+
+<script>
+    (function () {
+        const scope = document.getElementById("reportScope");
+        const well = document.getElementById("reportWellBox");
+        const plast = document.getElementById("reportPlastBox");
+        function sync() {
+            const value = scope.value;
+            well.hidden = value !== "well";
+            plast.hidden = value !== "plast";
+        }
+        scope.addEventListener("change", sync);
+        sync();
+    })();
+</script>

@@ -1,0 +1,31 @@
+@model GTM.Pages.Constructor.WorkspaceModel
+@using GTM.Models
+
+<div class="toolbar">
+    <span class="text-muted small ms-auto">Отчётов: @Model.SavedReports.Count</span>
+</div>
+<p class="page-sub">Сохранённые отчёты этого процесса. Новый отчёт сначала настраивается: скважина или весь фонд, период и состав разделов.</p>
+
+<div class="card-grid">
+    <a class="plus-card" href="/constructor/@Model.Job.Id/report?mode=create" title="Новый отчёт">+</a>
+    @foreach (var report in Model.SavedReports)
+    {
+        <article class="gtm-card job-card">
+            <a class="job-card-main" href="/constructor/@Model.Job.Id/report?reportId=@report.Id">
+                <div class="card-kicker">@report.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy") · @report.CreatedBy</div>
+                <h2 class="card-title">@report.Name</h2>
+                <div class="text-muted small mb-2">@ReportScopes.Title(report.Scope) · @report.PeriodFrom.ToString("dd.MM.yyyy") — @report.PeriodTo.ToString("dd.MM.yyyy")</div>
+                <div class="stat-row">
+                    <div class="stat-tone-ok">Горизонт<strong>@report.HorizonDays</strong></div>
+                    <div class="@(report.IncludeForecast ? "stat-tone-ok" : "stat-tone-warn")">Прогноз<strong>@(report.IncludeForecast ? "да" : "нет")</strong></div>
+                </div>
+            </a>
+            <div class="card-foot">
+                <span class="text-muted small">@(report.Scope == "well" ? (report.WellId ?? "скважина") : report.Scope == "plast" ? (report.PlastId ?? "пласт") : "весь фонд")</span>
+                <form method="post" asp-page="/Constructor/Workspace" asp-route-id="@Model.Job.Id" asp-route-step="report" asp-page-handler="DeleteReport" asp-route-reportId="@report.Id">
+                    <button class="btn-ghost" type="submit">Удалить</button>
+                </form>
+            </div>
+        </article>
+    }
+</div>

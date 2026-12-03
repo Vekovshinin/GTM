@@ -1,0 +1,32 @@
+@page "/constructor/{id:int}/wells/{wellId}"
+@model GTM.Pages.Constructor.WellEditModel
+@using GTM.Models
+@{
+    ViewData["Title"] = "Скважина " + Model.WellId;
+}
+<h1 class="page-title">Фонд: @Model.Well?.Name (@Model.WellId)</h1>
+<form method="post" class="panel" style="max-width:520px">
+    <input type="hidden" asp-for="WellId" />
+    <label class="text-muted">Статус фонда</label>
+    <select class="gtm-select mt-1 mb-3" asp-for="FundStatus">
+        <option value="@WellFundStatuses.Active">В работе</option>
+        <option value="@WellFundStatuses.Stopped">Остановлена</option>
+        <option value="@WellFundStatuses.Repair">В ремонте</option>
+        <option value="@WellFundStatuses.InjectionPpd">ППД</option>
+    </select>
+    <div class="row g-3">
+        <div class="col-6">
+            <label class="text-muted">Календарные сут</label>
+            <input class="gtm-input mt-1" type="number" step="1" asp-for="CalendarDays" />
+        </div>
+        <div class="col-6">
+            <label class="text-muted">Простой, сут</label>
+            <input class="gtm-input mt-1" type="number" step="0.1" asp-for="DowntimeDays" />
+        </div>
+    </div>
+    <p class="text-muted small mt-2">Кэкс = (календарные − простой) / календарные</p>
+    <div class="d-flex gap-2 mt-3">
+        <button class="btn-primary-gtm" type="submit">Сохранить</button>
+        <a class="btn-ghost" href="/constructor/@Model.Job.Id/data?mode=objects">Назад</a>
+    </div>
+</form>

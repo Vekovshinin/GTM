@@ -1,0 +1,310 @@
+@model GTM.Pages.Constructor.WorkspaceModel
+@using System.Globalization
+@using GTM.Models
+@using GTM.Services
+@using GTM.ViewModels
+@{
+    var ru = CultureInfo.GetCultureInfo("ru-RU");
+    string Rate(double? value) => value.HasValue ? value.Value.ToString("0.00", ru) : "—";
+    string Signed(double value) => value.ToString("+0.00;-0.00;0.00", ru);
+    var fromValue = Model.PeriodFrom?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    var toValue = Model.PeriodTo?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    var line = Model.Result?.Line(Model.SelectedParameter.Key);
+}
+
+<div class="pill-tabs mb-3">
+    <a class="@(!Model.IsPlastTarget ? "active" : null)" href="@Model.TargetLink("retro", "well")">Скважина</a>
+    <a class="@(Model.IsPlastTarget ? "active" : null)" href="@Model.TargetLink("retro", "plast")">Пласт</a>
+</div>
+
+<form method="post" asp-page="/Constructor/Workspace" asp-route-id="@Model.Job.Id" asp-route-step="retro" asp-page-handler="RunRetro" class="panel">
+    <input type="hidden" name="mode" value="@Model.Mode" />
+    <input type="hidden" name="Target" value="@Model.Target" />
+    <input type="hidden" name="Parameter" value="@Model.Parameter" />
+    <div class="row g-3 align-items-end">
+        <div class="col-lg-4">
+            @if (Model.IsPlastTarget)
+            {
+                <label class="text-muted" for="retroPlast">Пласт</label>
+                <select id="retroPlast" name="PlastId" class="gtm-select mt-1">
+                    @foreach (var plast in Model.PlastOptions)
+                    {
+                        <option value="@plast.Id" selected="@(plast.Id == Model.PlastId ? "selected" : null)">@plast.Title</option>
+                    }
+                </select>
+                <input type="hidden" name="WellId" value="@Model.WellId" />
+            }
+            else
+            {
+                <label class="text-muted" for="retroWell">Скважина</label>
+                <select id="retroWell" name="WellId" class="gtm-select mt-1">
+                    @foreach (var well in Model.WellOptions)
+                    {
+                        <option value="@well.Id" selected="@(well.Id == Model.WellId ? "selected" : null)">@well.Title</option>
+                    }
+                </select>
+                <input type="hidden" name="PlastId" value="@Model.PlastId" />
+            }
+        </div>
+        <div class="col-md-3">
+            <label class="text-muted" for="periodFrom">Период с</label>
+            <input id="periodFrom" type="date" name="PeriodFrom" class="gtm-input mt-1" value="@fromValue" required />
+        </div>
+        <div class="col-md-3">
+            <label class="text-muted" for="periodTo">Период по</label>
+            <input id="periodTo" type="date" name="PeriodTo" class="gtm-input mt-1" value="@toValue" required />
+        </div>
+        <div class="col-md-2 d-grid gap-2">
+            <button class="btn-primary-gtm" type="submit" name="RunAll" value="false">Рассчитать</button>
+            <button class="btn-ghost" type="submit" name="RunAll" value="true"
+                    title="@(Model.IsPlastTarget ? "Пройти ретроспективу по всем пластам" : "Пройти ретроспективу по всем скважинам")">
+                @(Model.IsPlastTarget ? "Все пласты" : "Все скважины")
+            </button>
+        </div>
+    </div>
+    <p class="text-muted small mb-0 mt-3">
+        Метод базы: @RetroMethods.Title(Model.RetroMethod).
+        @(Model.IsPlastTarget
+            ? "Считаются давление, запасы, КИН/КИГ, обводнённость."
+            : "x — день периода, y — факт. Отклонение от базы — аномалия.")
+        Аномалия — отклонение больше @Model.AnomalyThresholdPercent.ToString("0", ru) %.
+        Ед.: @Model.Units.OilRateUnit / @Model.Units.GasRateUnit / @Model.Units.PressureUnit.
+        @if (Model.CurrentRun != null)
+        {
+            <span> Прогон #@Model.CurrentRun.Id от @Model.CurrentRun.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm").</span>
+        }
+        @if (Model.DataFrom.HasValue && Model.DataTo.HasValue)
+        {
+            <span> Замеры: @Model.DataFrom.Value.ToString("dd.MM.yyyy") — @Model.DataTo.Value.ToString("dd.MM.yyyy").</span>
+        }
+    </p>
+</form>
+
+@if (Model.RunAll && Model.BatchRows.Count > 0)
+{
+    <div class="panel mb-3">
+        <strong>Сводка: @(Model.IsPlastTarget ? "все пласты" : "все скважины")</strong>
+        <p class="text-muted small mb-0">Нажмите строку, чтобы открыть детальный расчёт по объекту.</p>
+    </div>
+    <div class="panel p-0 mb-3">
+        <div class="table-wrap">
+            <table class="table-clean">
+                <thead>
+                    <tr>
+                        <th>Объект</th>
+                        <th>Средний факт</th>
+                        <th>Аномалий</th>
+                        <th>Статус</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var row in Model.BatchRows)
+                {
+                    <tr>
+                        <td><a href="@row.DetailUrl">@row.Title</a></td>
+                        <td class="@(row.AverageFact is null ? null : KpiTone.OilRate(row.AverageFact.Value) == KpiTone.Bad ? "stat-tone-bad" : KpiTone.OilRate(row.AverageFact.Value) == KpiTone.Warn ? "stat-tone-warn" : "stat-tone-ok")">
+                            <strong>@(row.AverageFact?.ToString("0.00", ru) ?? "—")</strong>
+                        </td>
+                        <td class="@KpiTone.AnomalyDays(row.AnomalyDays, 30).Replace("kpi--", "stat-tone-")"><strong>@row.AnomalyDays</strong></td>
+                        <td>@(row.Success ? "Готово" : row.Message)</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@if (!Model.RunAll && Model.IsPlastTarget && Model.SelectedPlast != null)
+{
+    <div class="panel">
+        <span class="tag">Площадь: @DataProvenance.Title(Model.SelectedPlast.AreaSource)</span>
+        <span class="tag">Мощность: @DataProvenance.Title(Model.SelectedPlast.ThicknessSource)</span>
+        <span class="tag">m/k: @DataProvenance.Title(Model.SelectedPlast.PorositySource)/@DataProvenance.Title(Model.SelectedPlast.PermeabilitySource)</span>
+        <span class="tag">Запасы: @DataProvenance.Title(Model.SelectedPlast.ReservesSource)</span>
+        <span class="tag">Давление: @DataProvenance.Title(Model.SelectedPlast.PressureSource)</span>
+    </div>
+}
+
+@if (!Model.RunAll && Model.IsPlastTarget && Model.PlastLife != null && Model.Run)
+{
+    <div class="panel insight-panel">
+        <h3 class="h6 fw-bold mb-2">Обеспеченность запасами</h3>
+        <p class="mb-0">@Model.PlastLife.Summary</p>
+    </div>
+}
+
+<div class="pill-tabs">
+    <a class="@(Model.Mode == "calc" ? "active" : null)" href="@Model.RetroLink("calc")">Визуализация расчёта</a>
+    <a class="@(Model.Mode == "charts" ? "active" : null)" href="@Model.RetroLink("charts")">Графики по параметрам</a>
+    <a class="@(Model.Mode == "table" ? "active" : null)" href="@Model.RetroLink("table")">Табличное отображение</a>
+</div>
+
+@if (!Model.RunAll && !Model.Run)
+{
+    <div class="alert alert-info">Укажите @(Model.IsPlastTarget ? "пласт" : "скважину") и период, затем нажмите «Рассчитать».</div>
+}
+
+@if (!Model.IsPlastTarget && Model.WellOptions.Count == 0)
+{
+    <div class="alert alert-info">Нет скважин с дебитом нефти. Загрузите модель в каталог.</div>
+}
+else if (Model.IsPlastTarget && Model.PlastOptions.Count == 0)
+{
+    <div class="alert alert-info">Нет пластов. Загрузите plasts.csv в составе модели.</div>
+}
+else if (!Model.RunAll && Model.Result is { IsSuccess: false })
+{
+    <div class="alert alert-warning">@Model.Result.ErrorMessage</div>
+}
+else if (!Model.RunAll && Model.Result is { IsSuccess: true, Days.Count: 0 })
+{
+    <div class="alert alert-warning">
+        @(Model.Result.Notice ?? "В выбранном периоде нет замеров.")
+        @if (Model.DataFrom.HasValue)
+        {
+            <a class="ms-2" href="@Model.RetroDataLink()">Показать период с замерами</a>
+        }
+    </div>
+}
+else if (!Model.RunAll && Model.Result is { IsSuccess: true })
+{
+    @if (Model.Mode == "calc")
+    {
+        <div class="pill-tabs">
+            @foreach (var item in Model.ActiveParameters)
+            {
+                <a class="@(item.Key == Model.SelectedParameter.Key ? "active" : null)" href="@Model.RetroLink("calc", item.Key)">@item.Title</a>
+            }
+        </div>
+        @if (line != null)
+        {
+            var avg = line.AverageActual ?? 0;
+            var avgTone = line.Key is "OilRate" or "DailyOilRate" ? KpiTone.OilRate(avg)
+                : line.Key is "GasRate" or "DailyGasRate" ? KpiTone.GasRate(avg)
+                : line.Key == "WaterCut" ? KpiTone.WaterCutPercent(avg)
+                : KpiTone.Ok;
+            <div class="kpi-grid">
+                <div class="kpi @KpiTone.DeclineSlope(line.Slope)"><span>Наклон k</span><strong>@line.Slope.ToString("0.0000", ru)</strong></div>
+                <div class="kpi @KpiTone.Ok"><span>Сдвиг b</span><strong>@line.Intercept.ToString("0.00", ru) <small class="fs-6 text-muted">@line.Unit</small></strong></div>
+                <div class="kpi @avgTone"><span>Средний факт</span><strong>@Rate(line.AverageActual) <small class="fs-6 text-muted">@line.Unit</small></strong></div>
+                <div class="kpi @KpiTone.AnomalyDays(line.AnomalyDayCount, Model.Result.Days.Count)"><span>Аномальных дней</span><strong>@line.AnomalyDayCount</strong></div>
+            </div>
+            <p class="text-muted small">@line.Title: q = @line.Slope.ToString("0.0000", ru)·x + @line.Intercept.ToString("0.00", ru). Период @Model.Result.WindowStart.ToString("dd.MM.yyyy") — @Model.Result.AsOfDate.ToString("dd.MM.yyyy"), замеров @line.FactDayCount из @Model.Result.Days.Count суток.</p>
+        }
+        <div class="panel p-0 mb-4">
+            <div class="table-wrap">
+                <table class="table-clean">
+                    <thead>
+                        <tr><th>Параметр</th><th>k</th><th>b</th><th>Средний факт</th><th>Аномалий</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Result.Lines)
+                        {
+                            <tr>
+                                <td>@item.Title, @item.Unit</td>
+                                <td>@item.Slope.ToString("0.0000", ru)</td>
+                                <td>@item.Intercept.ToString("0.00", ru)</td>
+                                <td>@Rate(item.AverageActual)</td>
+                                <td>@item.AnomalyDayCount</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        @if (!string.IsNullOrEmpty(Model.ChartJson))
+        {
+            <div class="panel">
+                <h5 class="fw-bold mb-3">Факт и расчётная линия</h5>
+                <div class="chart-box"><canvas id="retroChart"></canvas></div>
+            </div>
+        }
+        @if (Model.Result.Days.Count > 0)
+        {
+            <div class="panel p-0">
+                <div class="table-wrap">
+                    <table class="table-clean">
+                        <thead>
+                            <tr><th>Дата</th><th>Факт</th><th>Расчёт</th><th>Отклонение, %</th><th>Оценка</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var row in Model.Result.Days)
+                            {
+                                var value = row.Parameters.TryGetValue(Model.SelectedParameter.Key, out var found) ? found : null;
+                                <tr class="@(value?.IsAnomaly == true ? "retro-anomaly" : null)">
+                                    <td>@row.Date.ToString("dd.MM.yyyy")</td>
+                                    <td>@(value is { HasFact: true } ? value.Fact.ToString("0.00", ru) : "—")</td>
+                                    <td>@(value?.Calculated.ToString("0.00", ru) ?? "—")</td>
+                                    <td>@(value is { HasFact: true } ? Signed(value.RelativeDeviationPercent) : "—")</td>
+                                    <td>@(value is { HasFact: true } ? (value.IsAnomaly ? "Аномалия" : "Норма") : "Нет замера")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+    }
+
+    @if (Model.Mode == "charts")
+    {
+        <div class="pill-tabs" id="paramToggles">
+            @foreach (var item in Model.ActiveParameters)
+            {
+                <button type="button" class="chip @(item.Key == Model.ActiveParameters[0].Key ? "active" : null)" data-param="@item.Key">@item.Title</button>
+            }
+        </div>
+        <div class="panel">
+            <div class="chart-box"><canvas id="paramChart"></canvas></div>
+        </div>
+    }
+
+    @if (Model.Mode == "table")
+    {
+        <form method="get" class="panel">
+            <input type="hidden" name="mode" value="table" />
+            <input type="hidden" name="Target" value="@Model.Target" />
+            <input type="hidden" name="Run" value="true" />
+            <input type="hidden" name="WellId" value="@Model.WellId" />
+            <input type="hidden" name="PlastId" value="@Model.PlastId" />
+            <input type="hidden" name="PeriodFrom" value="@fromValue" />
+            <input type="hidden" name="PeriodTo" value="@toValue" />
+            <label class="text-muted">Параметр</label>
+            <select name="Parameter" class="gtm-select mt-1" onchange="this.form.submit()">
+                @foreach (var item in Model.ActiveParameters)
+                {
+                    <option value="@item.Key" selected="@(item.Key == Model.SelectedParameter.Key ? "selected" : null)">@item.Title, @item.Unit</option>
+                }
+            </select>
+        </form>
+        <div class="panel p-0">
+            <div class="table-wrap">
+                <table class="table-clean">
+                    <thead>
+                        <tr>
+                            <th>Дата</th>
+                            <th>Факт, @Model.SelectedParameter.Unit</th>
+                            <th>Расчёт, @Model.SelectedParameter.Unit</th>
+                            <th>Отклонение, %</th>
+                            <th>Оценка</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.Result.Days)
+                        {
+                            var value = row.Parameters.TryGetValue(Model.SelectedParameter.Key, out var found) ? found : null;
+                            <tr class="@(value?.IsAnomaly == true ? "retro-anomaly" : null)">
+                                <td>@row.Date.ToString("dd.MM.yyyy")</td>
+                                <td>@(value is { HasFact: true } ? value.Fact.ToString("0.00", ru) : "—")</td>
+                                <td>@(value?.Calculated.ToString("0.00", ru) ?? "—")</td>
+                                <td>@(value is { HasFact: true } ? Signed(value.RelativeDeviationPercent) : "—")</td>
+                                <td>@(value is { HasFact: true } ? (value.IsAnomaly ? "Аномалия" : "Норма") : "Нет замера")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+}

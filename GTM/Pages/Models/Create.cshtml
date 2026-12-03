@@ -1,0 +1,44 @@
+@page "/models/create"
+@model GTM.Pages.Models.CreateModel
+@{
+    ViewData["Title"] = "Загрузка модели";
+    ViewData["Crumbs"] = new (string Text, string? Url)[] { ("Моделирование", "/models"), ("Каталог моделей", "/models"), ("Загрузка", null) };
+}
+
+<a class="close-link" href="/models">×</a>
+<div class="form-shell">
+    <h1 class="page-title">Загрузка модели</h1>
+
+    @if (!string.IsNullOrEmpty(Model.Message))
+    {
+        <div class="alert alert-warning">@Model.Message</div>
+    }
+
+    <form method="post" enctype="multipart/form-data">
+        <div class="row g-3">
+            <div class="col-12">
+                <input asp-for="Name" class="gtm-input" placeholder="Наименование" required />
+            </div>
+            <div class="col-md-6">
+                <input asp-for="FieldName" class="gtm-input" placeholder="Месторождение" />
+            </div>
+            <div class="col-md-6">
+                <input asp-for="GroupName" class="gtm-input" placeholder="Группа" />
+            </div>
+            <div class="col-md-6">
+                <input asp-for="AsOfDate" type="date" class="gtm-input" value="@Model.AsOfDate?.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-md-6">
+                <input asp-for="ZipFile" type="file" class="gtm-input" accept=".zip" required />
+            </div>
+            <div class="col-12">
+                <textarea asp-for="Comment" class="gtm-area" placeholder="Комментарий"></textarea>
+            </div>
+        </div>
+        <p class="text-muted mt-3 mb-0">В архиве должны быть wells_topology.csv и history.csv. Дополнительно читаются plasts.csv и pvt.csv.</p>
+        <div class="form-actions">
+            <a class="btn-ghost" href="/models">Отменить</a>
+            <button class="btn-primary-gtm" type="submit">Загрузить</button>
+        </div>
+    </form>
+</div>
