@@ -12,26 +12,6 @@
 - Актуализация ГТМ и список мероприятий.
 - Ретроспектива, прогноз и отчёты.
 
-## База данных
-
-Рабочая база `GtmDatabase` снята с локального контейнера `gtm-postgres` и лежит в `docker/postgres/init/01-gtm.sql`. Compose поднимает PostgreSQL 15.18 и на первом запуске загружает этот дамп: схема, история миграций EF и данные.
-
-Пароль совпадает с `GTM/appsettings.Development.json`: пользователь `postgres`, пароль `12345`, порт `5432`.
-
-Старый контейнер `gtm-postgres` занимает тот же порт. Перед запуском его нужно остановить. Его том Docker не удаляется.
-
-```powershell
-docker stop gtm-postgres
-docker compose up -d
-docker compose ps
-```
-
-Скрипт инициализации выполняется только на пустом томе. Чтобы заново залить дамп:
-
-```powershell
-docker compose down -v
-docker compose up -d
-```
 
 ## Приложение
 
