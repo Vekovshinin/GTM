@@ -1,0 +1,20 @@
+# Сборка .NET и кэш Visual Studio
+[Bb]in/
+[Oo]bj/
+.vs/
+*.user
+*.suo
+*.userosscache
+
+# Локальные данные приложения
+**/App_Data/
+
+# Секреты и окружение
+.env
+*.env.local
+
+# ОС и редакторы
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
